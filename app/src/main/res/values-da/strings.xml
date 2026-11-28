@@ -773,4 +773,6 @@ Søgefejl rettet: Rettet fejlen, der forhindrede visning af bogdetaljer efter en
     <string name="activity_empty_hint">Følg andre læsere for at se, hvad de læser, bedømmer og anmelder. Du kan også skrive dit første opslag med blyantknappen.</string>
     <string name="activity_empty_find_people">Find folk at følge</string>
     <string name="activity_empty_retry">Indlæs igen</string>
+    <string name="action_undo">Fortryd</string>
+    <string name="book_remove_undone">Tilbage på hylden</string>
 </resources>

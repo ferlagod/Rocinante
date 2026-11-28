@@ -776,4 +776,6 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="activity_empty_hint">Follow other readers to see here what they read, rate and review. You can also write your first post with the pencil button.</string>
     <string name="activity_empty_find_people">Find people to follow</string>
     <string name="activity_empty_retry">Reload</string>
+    <string name="action_undo">Undo</string>
+    <string name="book_remove_undone">Back on the shelf</string>
 </resources>

@@ -781,4 +781,6 @@ Corrección en búsquedas: Arreglado el fallo que impedía abrir los detalles de
     <string name="activity_empty_hint">Sigue a otros lectores para ver aquí lo que leen, valoran y reseñan. También puedes escribir tu primera publicación con el botón del lápiz.</string>
     <string name="activity_empty_find_people">Buscar gente a la que seguir</string>
     <string name="activity_empty_retry">Volver a cargar</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="book_remove_undone">De vuelta en la estantería</string>
 </resources>

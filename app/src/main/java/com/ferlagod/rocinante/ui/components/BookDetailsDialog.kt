@@ -314,7 +314,7 @@ private fun rememberCopyToClipboard(): (String) -> Unit {
             } else {
                 context.getString(R.string.copied_to_clipboard, shown)
             }
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            com.ferlagod.rocinante.ui.components.AppMessages.show(context, message)
         }
     }
 }
@@ -625,11 +625,7 @@ fun BookDetailsDialog(
                         name = favouriteName
                     ))
                 if (identifier == null) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.favourite_failed),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.favourite_failed))
                     return@launch
                 }
                 if (identifier != favouriteSettings.favouriteShelf) {
@@ -695,19 +691,11 @@ fun BookDetailsDialog(
                     )
                     onShelved?.invoke()
                 } else {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.favourite_failed),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.favourite_failed))
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                Toast.makeText(
-                    context,
-                    com.ferlagod.rocinante.utils.NetworkErrors.message(context, e),
-                    Toast.LENGTH_SHORT
-                ).show()
+                com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e))
             } finally {
                 favouriteBusy = false
             }
@@ -731,11 +719,7 @@ fun BookDetailsDialog(
                 val editionId = BookWyrmScraper.extractEditionId(html)
                     ?: BookWyrmUtils.extractBookId(localUrl)
                 if (editionId.isBlank()) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.error_book_not_identified),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.error_book_not_identified))
                     return@launch
                 }
                 val canMove = moveInstead && activeShelf != null && activeShelf != "read"
@@ -751,27 +735,15 @@ fun BookDetailsDialog(
                     from = activeShelf
                 )
                 if (ok) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.error_shelve_added, shelfName),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.error_shelve_added, shelfName))
                     if (canMove) activeShelf = null
                     onShelved?.invoke()
                 } else {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.shelf_send_failed, shelfName),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.shelf_send_failed, shelfName))
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                Toast.makeText(
-                    context,
-                    com.ferlagod.rocinante.utils.NetworkErrors.message(context, e),
-                    Toast.LENGTH_SHORT
-                ).show()
+                com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e))
             }
         }
     }
@@ -787,7 +759,7 @@ fun BookDetailsDialog(
                 val editionId = BookWyrmScraper.extractEditionId(html) ?: bookId
                 
                 if (editionId.isBlank()) {
-                    Toast.makeText(context, context.getString(R.string.error_book_not_identified), Toast.LENGTH_SHORT).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.error_book_not_identified))
                     return@launch
                 }
                 val mappedStatus = mapOf(
@@ -870,7 +842,7 @@ fun BookDetailsDialog(
 
                 if (com.ferlagod.rocinante.utils.BookWyrmUtils.isWriteSuccess(response)) {
                     BookWyrmScraper.invalidateBookPage()
-                    Toast.makeText(context, context.getString(R.string.error_shelve_added, toastLabel), Toast.LENGTH_SHORT).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.error_shelve_added, toastLabel))
                     // Ya leído: las páginas del ebook anotadas aquí dejan de tener sentido.
                     if (slug == "read") setupStore.clear(activeBookKey)
                     activeShelf = slug
@@ -881,11 +853,11 @@ fun BookDetailsDialog(
                         onDismiss()
                     }
                 } else {
-                    Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, response.code()), Toast.LENGTH_SHORT).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, response.code()))
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), Toast.LENGTH_SHORT).show()
+                com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e))
             }
         }
     }
@@ -920,16 +892,14 @@ fun BookDetailsDialog(
                     ) ?: BookWyrmUtils.extractBookId(localUrl)
                 }
                 if (targetShelf.isNullOrBlank() || bookId.isBlank()) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.error_book_not_identified),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.error_book_not_identified))
                     return@launch
                 }
                 val response = api.unshelveBook(bookId, targetShelf, csrfToken)
                 if (com.ferlagod.rocinante.utils.BookWyrmUtils.isWriteSuccess(response)) {
                     BookWyrmScraper.invalidateBookPage()
+                    // De dónde ha salido, para poder devolverlo con «Deshacer».
+                    val removedFrom = if (isOwnShelf) currentShelf else activeShelf
                     // Solo al salir de una estantería de lectura deja el libro de estar en
                     // «sus libros»: de una propia sigue donde estaba, y vaciarle la caché lo
                     // haría desaparecer de la búsqueda local sin motivo.
@@ -938,15 +908,41 @@ fun BookDetailsDialog(
                             .removeBookFromShelfCaches(activeBookKey)
                         activeShelf = null
                     }
-                    Toast.makeText(context, context.getString(R.string.book_remove_toast), Toast.LENGTH_SHORT).show()
+                    // Quitar es fácil de hacer sin querer desde el menú: el aviso deja deshacerlo.
+                    // Se vuelve a poner en la misma estantería; las fechas de lectura no se
+                    // tocaron al quitarlo, así que siguen ahí.
+                    val refresh = onShelved
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(
+                        context = context,
+                        message = context.getString(R.string.book_remove_toast),
+                        actionLabel = removedFrom?.let { context.getString(R.string.action_undo) },
+                        onAction = removedFrom?.let { slug ->
+                            {
+                                coroutineScope.launch {
+                                    val ok = runCatching {
+                                        com.ferlagod.rocinante.utils.BookWyrmUtils.isWriteSuccess(api.shelveBook(bookId, slug))
+                                    }.getOrDefault(false)
+                                    if (ok) {
+                                        BookWyrmScraper.invalidateBookPage()
+                                        refresh?.invoke()
+                                    }
+                                    com.ferlagod.rocinante.ui.components.AppMessages.show(
+                                        context,
+                                        if (ok) context.getString(R.string.book_remove_undone)
+                                        else context.getString(R.string.error_book_not_identified)
+                                    )
+                                }
+                            }
+                        }
+                    )
                     if (onRemovedFromShelf != null) onRemovedFromShelf(activeBookKey) else onShelved?.invoke()
                     onDismiss()
                 } else {
-                    Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, response.code()), Toast.LENGTH_SHORT).show()
+                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, response.code()))
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), Toast.LENGTH_SHORT).show()
+                com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e))
             } finally {
                 isRemoving = false
             }
@@ -983,7 +979,7 @@ fun BookDetailsDialog(
                     )
                     if (com.ferlagod.rocinante.utils.BookWyrmUtils.isWriteSuccess(response)) {
                         BookWyrmScraper.invalidateBookPage()
-                        Toast.makeText(context, context.getString(R.string.shelf_toast_read), Toast.LENGTH_SHORT).show()
+                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.shelf_toast_read))
                         // Ya leído: las páginas del ebook anotadas aquí dejan de tener sentido.
                         setupStore.clear(activeBookKey)
                         activeShelf = "read"
@@ -991,7 +987,7 @@ fun BookDetailsDialog(
                         onShelved?.invoke()
                         showReviewPrompt = true
                     } else {
-                        Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, response.code()), Toast.LENGTH_SHORT).show()
+                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, response.code()))
                     }
                 } else {
                     // Si no se pudo obtener el contexto detallado de progreso (p. ej. sin readthrough previo),
@@ -1000,7 +996,7 @@ fun BookDetailsDialog(
                 }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), Toast.LENGTH_SHORT).show()
+                com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e))
             } finally {
                 isFinishing = false
             }
@@ -1033,8 +1029,13 @@ fun BookDetailsDialog(
             dismissOnClickOutside = false
         )
     ) {
+        // Avisos de la ficha dentro de la ficha: es otra ventana, y los de la pantalla de
+        // debajo quedarían tapados por ella.
+        val snackbarHost = remember { androidx.compose.material3.SnackbarHostState() }
+        RegisterSnackbarHost(snackbarHost)
         Surface(modifier = Modifier.fillMaxSize()) {
             Scaffold(
+                snackbarHost = { androidx.compose.material3.SnackbarHost(snackbarHost) },
                 topBar = {
                     TopAppBar(
                         title = {
@@ -2201,7 +2202,7 @@ private suspend fun submitProgress(
                 false
             }
             com.ferlagod.rocinante.utils.BookWyrmUtils.isWriteSuccess(response) -> {
-                Toast.makeText(context, context.getString(R.string.progress_success), Toast.LENGTH_SHORT).show()
+                com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.progress_success))
                 true
             }
             else -> {
@@ -3151,14 +3152,14 @@ private fun ReviewDialog(
                                     if (bodyString.contains("class=\"errorlist\"") || bodyString.contains("error_1_id_")) {
                                         Toast.makeText(context, context.getString(R.string.post_validation_error), Toast.LENGTH_SHORT).show()
                                     } else {
-                                        Toast.makeText(context, context.getString(R.string.review_success), Toast.LENGTH_SHORT).show()
+                                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.review_success))
                                         onSuccess()
                                     }
                                 } else if (response.code() in 300..399) {
                                     if (!com.ferlagod.rocinante.utils.BookWyrmUtils.isOkRedirect(response)) {
                                         Toast.makeText(context, context.getString(R.string.session_expired), Toast.LENGTH_SHORT).show()
                                     } else {
-                                        Toast.makeText(context, context.getString(R.string.review_success), Toast.LENGTH_SHORT).show()
+                                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.review_success))
                                         onSuccess()
                                     }
                                 } else {
@@ -3464,14 +3465,14 @@ private fun QuotationDialog(
                                     if (bodyString.contains("class=\"errorlist\"") || bodyString.contains("error_1_id_")) {
                                         Toast.makeText(context, context.getString(R.string.post_validation_error), Toast.LENGTH_SHORT).show()
                                     } else {
-                                        Toast.makeText(context, context.getString(R.string.quotation_success), Toast.LENGTH_SHORT).show()
+                                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.quotation_success))
                                         onSuccess()
                                     }
                                 } else if (response.code() in 300..399) {
                                     if (!com.ferlagod.rocinante.utils.BookWyrmUtils.isOkRedirect(response)) {
                                         Toast.makeText(context, context.getString(R.string.session_expired), Toast.LENGTH_SHORT).show()
                                     } else {
-                                        Toast.makeText(context, context.getString(R.string.quotation_success), Toast.LENGTH_SHORT).show()
+                                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.quotation_success))
                                         onSuccess()
                                     }
                                 } else {

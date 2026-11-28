@@ -143,7 +143,7 @@ fun NotificationsTab(
                             } else {
                                 context.getString(R.string.error_generic, result.detail)
                             }
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            com.ferlagod.rocinante.ui.components.AppMessages.show(context, message)
                         }
                     }
                 ) {

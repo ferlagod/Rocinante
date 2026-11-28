@@ -128,15 +128,18 @@ fun SettingsScreen(
             hasNotificationPermission = isGranted
             if (isGranted && settingsState.reminderEnabled) {
                 com.ferlagod.rocinante.workers.ReminderManager.schedule(context, settingsState.reminderHour, settingsState.reminderMinute)
-                Toast.makeText(context, context.getString(R.string.reminder_activated_toast), Toast.LENGTH_SHORT).show()
+                com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.reminder_activated_toast))
             } else if (!isGranted) {
                 viewModel.setReminderEnabled(false)
-                Toast.makeText(context, context.getString(R.string.permission_denied_toast), Toast.LENGTH_SHORT).show()
+                com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.permission_denied_toast))
             }
         }
     )
 
+    val snackbarHost = remember { androidx.compose.material3.SnackbarHostState() }
+    com.ferlagod.rocinante.ui.components.RegisterSnackbarHost(snackbarHost)
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbarHost) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_settings)) },
@@ -198,11 +201,11 @@ fun SettingsScreen(
                                 launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             } else {
                                 com.ferlagod.rocinante.workers.ReminderManager.schedule(context, settingsState.reminderHour, settingsState.reminderMinute)
-                                Toast.makeText(context, context.getString(R.string.reminder_activated_toast), Toast.LENGTH_SHORT).show()
+                                com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.reminder_activated_toast))
                             }
                         } else {
                             com.ferlagod.rocinante.workers.ReminderManager.cancel(context)
-                            Toast.makeText(context, context.getString(R.string.notifications_disabled_toast), Toast.LENGTH_SHORT).show()
+                            com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.notifications_disabled_toast))
                         }
                     }
                 )
@@ -228,7 +231,7 @@ fun SettingsScreen(
                     onClick = {
                         context.imageLoader.diskCache?.clear()
                         context.imageLoader.memoryCache?.clear()
-                        Toast.makeText(context, context.getString(R.string.settings_cache_cleared), Toast.LENGTH_SHORT).show()
+                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.settings_cache_cleared))
                     }
                 )
             }

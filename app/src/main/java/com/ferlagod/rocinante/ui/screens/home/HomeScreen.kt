@@ -275,8 +275,11 @@ fun HomeScreen(
             )
         }
     ) {
+        val snackbarHost = remember { SnackbarHostState() }
+        com.ferlagod.rocinante.ui.components.RegisterSnackbarHost(snackbarHost)
         Scaffold(
             modifier = Modifier.nestedScroll(topBarScroll.nestedScrollConnection),
+            snackbarHost = { SnackbarHost(snackbarHost) },
             topBar = {
                 AppTopBar(
                     scrollBehavior = topBarScroll,
@@ -318,14 +321,14 @@ fun HomeScreen(
                     onRefresh = { viewModel.load(instanceUrl, username, cookie, forceRefresh = true) },
                     onLikeClick = { item -> 
                         if (item.objectId.startsWith("scraped-")) {
-                            android.widget.Toast.makeText(context, context.getString(R.string.cannot_interact_post), android.widget.Toast.LENGTH_SHORT).show()
+                            com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.cannot_interact_post))
                         } else {
                             viewModel.toggleLike(item.objectId, instanceUrl)
                         }
                     },
                     onBoostClick = { item -> 
                         if (item.objectId.startsWith("scraped-")) {
-                            android.widget.Toast.makeText(context, context.getString(R.string.cannot_interact_post), android.widget.Toast.LENGTH_SHORT).show()
+                            com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.cannot_interact_post))
                         } else {
                             viewModel.toggleBoost(item.objectId, instanceUrl)
                         }
@@ -500,7 +503,7 @@ fun HomeScreen(
                                                 )
                                                 if (com.ferlagod.rocinante.utils.BookWyrmUtils.isWriteSuccess(response)) {
                                                     showPostDialog = false
-                                                    Toast.makeText(context, postSuccessMsg, Toast.LENGTH_SHORT).show()
+                                                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, postSuccessMsg)
                                                     viewModel.load(instanceUrl, username, cookie, forceRefresh = true)
                                                 } else {
                                                     Toast.makeText(context, serverErrorFormat.format(response.code().toString()), Toast.LENGTH_LONG).show()
@@ -513,7 +516,7 @@ fun HomeScreen(
                                         }
                                     } catch (e: Exception) {
                                         if (e is kotlinx.coroutines.CancellationException) throw e
-                                        Toast.makeText(context, postErrorFormat.format(e.localizedMessage ?: "Network error"), Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), Toast.LENGTH_LONG).show()
                                     } finally {
                                         isSubmitting = false
                                     }
@@ -548,14 +551,14 @@ fun HomeScreen(
                 isBoosted = uiState.boostedStatusIds.contains(activity.objectId),
                 onLikeClick = { 
                     if (activity.objectId.startsWith("scraped-")) {
-                        android.widget.Toast.makeText(context, context.getString(R.string.cannot_interact_post), android.widget.Toast.LENGTH_SHORT).show()
+                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.cannot_interact_post))
                     } else {
                         viewModel.toggleLike(activity.objectId, instanceUrl)
                     }
                 },
                 onBoostClick = { 
                     if (activity.objectId.startsWith("scraped-")) {
-                        android.widget.Toast.makeText(context, context.getString(R.string.cannot_interact_post), android.widget.Toast.LENGTH_SHORT).show()
+                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.cannot_interact_post))
                     } else {
                         viewModel.toggleBoost(activity.objectId, instanceUrl)
                     }
@@ -604,7 +607,7 @@ fun HomeScreen(
                                 onReviews = { dialogBookReviews = it },
                                 onFailure = { e, hadCache ->
                                     if (!hadCache) {
-                                        android.widget.Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), android.widget.Toast.LENGTH_SHORT).show()
+                                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e))
                                     }
                                 }
                             )
@@ -1451,7 +1454,7 @@ fun ActivityTab(
                                             onReviews = { selectedBookReviews = it },
                                             onFailure = { e, hadCache ->
                                                 if (!hadCache) {
-                                                    android.widget.Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), android.widget.Toast.LENGTH_SHORT).show()
+                                                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e))
                                                 }
                                             }
                                         )
@@ -2223,15 +2226,15 @@ fun ProfileTab(
                                     csrfToken = csrfToken
                                 )
                                 if (com.ferlagod.rocinante.utils.BookWyrmUtils.isWriteSuccess(response)) {
-                                    Toast.makeText(context, context.getString(R.string.post_success), Toast.LENGTH_SHORT).show()
+                                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.post_success))
                                 } else {
-                                    Toast.makeText(context, "Error: ${response.code()}", Toast.LENGTH_LONG).show()
+                                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, response.code()), long = true)
                                 }
                             }
                         }
                     } catch (e: Exception) {
                         if (e is kotlinx.coroutines.CancellationException) throw e
-                        Toast.makeText(context, e.localizedMessage ?: "Error", Toast.LENGTH_LONG).show()
+                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), long = true)
                     }
                 }
             }
@@ -2287,7 +2290,7 @@ fun ProfileTab(
                     onReviews = { selectedBookReviews = it },
                     onFailure = { e, hadCache ->
                         if (!hadCache) {
-                            Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), Toast.LENGTH_SHORT).show()
+                            com.ferlagod.rocinante.ui.components.AppMessages.show(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e))
                         }
                     }
                 )
@@ -2928,7 +2931,7 @@ fun ProfileTab(
                                 val csrfToken = cookieJar?.currentCsrfToken() ?: ""
                                 val response = api.editProfile(editName, editSummary, csrfToken)
                                 if (com.ferlagod.rocinante.utils.BookWyrmUtils.isOkRedirect(response) || response.code() == 201) {
-                                    Toast.makeText(context, context.getString(R.string.profile_updated), Toast.LENGTH_SHORT).show()
+                                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.profile_updated))
                                     showEditDialog = false
                                     refreshTrigger++
                                     onProfileUpdated(editName, editSummary)
@@ -3129,7 +3132,7 @@ fun ActivityDetailsDialog(
                                     isReplying = false
                                     if (success) {
                                         replyText = ""
-                                        Toast.makeText(context, context.getString(R.string.activity_reply_success), Toast.LENGTH_SHORT).show()
+                                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.activity_reply_success))
                                     } else {
                                         Toast.makeText(context, context.getString(R.string.activity_reply_error), Toast.LENGTH_SHORT).show()
                                     }
