@@ -783,4 +783,10 @@ Corrección en búsquedas: Arreglado el fallo que impedía abrir los detalles de
     <string name="activity_empty_retry">Volver a cargar</string>
     <string name="action_undo">Deshacer</string>
     <string name="book_remove_undone">De vuelta en la estantería</string>
+    <string name="notifications_clear_confirm_title">¿Vaciar todas las notificaciones?</string>
+    <string name="notifications_clear_confirm_body">Se borrarán también en tu instancia y no se pueden recuperar.</string>
+    <string name="notifications_clear_confirm_btn">Vaciar</string>
+    <string name="notifications_retry">Reintentar</string>
+    <string name="notifications_error_title">No se han podido cargar las notificaciones</string>
+    <string name="notifications_unread_desc">Sin leer</string>
 </resources>

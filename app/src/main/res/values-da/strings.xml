@@ -775,4 +775,10 @@ Søgefejl rettet: Rettet fejlen, der forhindrede visning af bogdetaljer efter en
     <string name="activity_empty_retry">Indlæs igen</string>
     <string name="action_undo">Fortryd</string>
     <string name="book_remove_undone">Tilbage på hylden</string>
+    <string name="notifications_clear_confirm_title">Ryd alle notifikationer?</string>
+    <string name="notifications_clear_confirm_body">De slettes også på din instans og kan ikke gendannes.</string>
+    <string name="notifications_clear_confirm_btn">Ryd</string>
+    <string name="notifications_retry">Prøv igen</string>
+    <string name="notifications_error_title">Notifikationerne kunne ikke indlæses</string>
+    <string name="notifications_unread_desc">Ulæst</string>
 </resources>

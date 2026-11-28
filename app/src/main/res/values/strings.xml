@@ -778,4 +778,10 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="activity_empty_retry">Reload</string>
     <string name="action_undo">Undo</string>
     <string name="book_remove_undone">Back on the shelf</string>
+    <string name="notifications_clear_confirm_title">Clear all notifications?</string>
+    <string name="notifications_clear_confirm_body">They will be deleted on your instance too, and can\'t be recovered.</string>
+    <string name="notifications_clear_confirm_btn">Clear</string>
+    <string name="notifications_retry">Try again</string>
+    <string name="notifications_error_title">Notifications couldn\'t be loaded</string>
+    <string name="notifications_unread_desc">Unread</string>
 </resources>

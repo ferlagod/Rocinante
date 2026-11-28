@@ -384,44 +384,47 @@ fun HomeScreen(
                                 } else if (item.relatedUsers.size == 1) {
                                     selectedNotificationUser = item.relatedUsers.first()
                                 } else {
-                                    val permalink = item.permalink.orEmpty().trim()
-                                    var handleExtracted = ""
-                                    if (permalink.isNotEmpty()) {
-                                        val cleanUrl = permalink.removeSuffix(".json").removeSuffix("/")
-                                        val userSlug = when {
-                                            cleanUrl.contains("/users/") -> cleanUrl.substringAfterLast("/users/")
-                                            cleanUrl.contains("/user/") -> cleanUrl.substringAfterLast("/user/")
-                                            cleanUrl.contains("/@") -> cleanUrl.substringAfterLast("/@")
-                                            else -> ""
-                                        }
-                                        if (userSlug.isNotEmpty() && !userSlug.startsWith("http") && userSlug != "followers" && userSlug != "following") {
-                                            val permalinkUri = try { java.net.URI(permalink) } catch (_: Exception) { null }
-                                            val myUri = try { java.net.URI(if (instanceUrl.startsWith("http")) instanceUrl else "https://$instanceUrl") } catch (_: Exception) { null }
-                                            val isRemote = permalinkUri?.host != null && myUri?.host != null && !permalinkUri.host.equals(myUri.host, ignoreCase = true)
-
-                                            handleExtracted = if (userSlug.contains("@")) {
-                                                if (userSlug.startsWith("@")) userSlug else "@$userSlug"
-                                            } else if (isRemote && permalinkUri?.host != null) {
-                                                "@$userSlug@${permalinkUri.host}"
-                                            } else {
-                                                "@$userSlug"
-                                            }
-                                        }
-                                    }
-                                    if (handleExtracted.isEmpty() && item.actorName.isNotBlank() && !item.actorName.contains(" ")) {
-                                        handleExtracted = if (item.actorName.startsWith("@")) item.actorName else "@${item.actorName}"
-                                    }
-                                    selectedNotificationUser = com.ferlagod.rocinante.data.model.SuggestedUser(
-                                        profileUrl = permalink,
-                                        name = item.actorName,
-                                        handle = handleExtracted,
-                                        avatarUrl = item.actorAvatarUrl ?: "",
-                                        isFollowRequest = item.type == NotificationType.FOLLOW_REQUEST,
-                                        formUserId = item.formUserId
-                                    )
+                                    selectedNotificationUser = notificationUser(item, instanceUrl)
                                 }
                             } else {
                                 selectedNotificationDetail = item
+                            }
+                        },
+                        onRespondFollowRequest = { item, accept, done ->
+                            val user = item.relatedUsers.singleOrNull() ?: notificationUser(item, instanceUrl)
+                            coroutineScope.launch {
+                                val result = runCatching {
+                                    val handle = user.handle.removePrefix("@")
+                                    val formId = user.formUserId ?: item.formUserId
+                                    if (accept) {
+                                        com.ferlagod.rocinante.data.repository.FollowActions.acceptRequest(api, formId, handle, user.profileUrl)
+                                    } else {
+                                        com.ferlagod.rocinante.data.repository.FollowActions.rejectRequest(api, formId, handle, user.profileUrl)
+                                    }
+                                }
+                                val ok = result.getOrNull()?.success == true
+                                val message = when {
+                                    ok && accept -> context.getString(R.string.follow_request_accepted)
+                                    ok -> context.getString(R.string.follow_request_rejected)
+                                    result.exceptionOrNull() != null ->
+                                        com.ferlagod.rocinante.utils.NetworkErrors.message(context, result.exceptionOrNull()!!)
+                                    else -> context.getString(
+                                        R.string.profile_server_error,
+                                        result.getOrNull()?.code?.toString() ?: "error"
+                                    )
+                                }
+                                com.ferlagod.rocinante.ui.components.AppMessages.show(context, message)
+                                if (ok) {
+                                    if (accept) viewModel.incrementFollowersCount()
+                                    val cleanBase = if (instanceUrl.startsWith("http")) instanceUrl else "https://$instanceUrl"
+                                    followersViewModel.load(
+                                        if (cleanBase.endsWith("/")) cleanBase else "$cleanBase/",
+                                        username.removePrefix("@").trim(),
+                                        FollowListDirection.FOLLOWERS,
+                                        forceRefresh = true
+                                    )
+                                }
+                                done(ok)
                             }
                         }
                     )
@@ -668,6 +671,52 @@ fun HomeScreen(
         }
     }
     }
+}
+
+/**
+ * La persona de una notificación de seguimiento, sacada de su enlace cuando la notificación no
+ * la trae ya: el nombre de usuario sale de la dirección del perfil y, si es de otro servidor,
+ * se le añade, que sin él la instancia buscaría una cuenta local con ese mismo nombre.
+ */
+internal fun notificationUser(
+    item: com.ferlagod.rocinante.data.model.NotificationUiItem,
+    instanceUrl: String
+): com.ferlagod.rocinante.data.model.SuggestedUser {
+    val permalink = item.permalink.orEmpty().trim()
+    var handleExtracted = ""
+    if (permalink.isNotEmpty()) {
+        val cleanUrl = permalink.removeSuffix(".json").removeSuffix("/")
+        val userSlug = when {
+            cleanUrl.contains("/users/") -> cleanUrl.substringAfterLast("/users/")
+            cleanUrl.contains("/user/") -> cleanUrl.substringAfterLast("/user/")
+            cleanUrl.contains("/@") -> cleanUrl.substringAfterLast("/@")
+            else -> ""
+        }
+        if (userSlug.isNotEmpty() && !userSlug.startsWith("http") && userSlug != "followers" && userSlug != "following") {
+            val permalinkUri = try { java.net.URI(permalink) } catch (_: Exception) { null }
+            val myUri = try { java.net.URI(if (instanceUrl.startsWith("http")) instanceUrl else "https://$instanceUrl") } catch (_: Exception) { null }
+            val isRemote = permalinkUri?.host != null && myUri?.host != null && !permalinkUri.host.equals(myUri.host, ignoreCase = true)
+
+            handleExtracted = if (userSlug.contains("@")) {
+                if (userSlug.startsWith("@")) userSlug else "@$userSlug"
+            } else if (isRemote && permalinkUri?.host != null) {
+                "@$userSlug@${permalinkUri.host}"
+            } else {
+                "@$userSlug"
+            }
+        }
+    }
+    if (handleExtracted.isEmpty() && item.actorName.isNotBlank() && !item.actorName.contains(" ")) {
+        handleExtracted = if (item.actorName.startsWith("@")) item.actorName else "@${item.actorName}"
+    }
+    return com.ferlagod.rocinante.data.model.SuggestedUser(
+        profileUrl = permalink,
+        name = item.actorName,
+        handle = handleExtracted,
+        avatarUrl = item.actorAvatarUrl ?: "",
+        isFollowRequest = item.type == NotificationType.FOLLOW_REQUEST,
+        formUserId = item.formUserId
+    )
 }
 
 /**

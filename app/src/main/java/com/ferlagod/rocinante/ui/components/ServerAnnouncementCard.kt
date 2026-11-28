@@ -104,7 +104,7 @@ fun ServerAnnouncementCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            // El margen lo pone la lista de notificaciones, que es donde va.
             .animateContentSize(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
