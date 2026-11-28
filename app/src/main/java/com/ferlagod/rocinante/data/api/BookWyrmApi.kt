@@ -470,7 +470,10 @@ interface BookWyrmApi {
         @Field("user") userId: String,
         @Field("content") content: String,
         @Field("privacy") privacy: String,
-        @Field("csrfmiddlewaretoken") csrfToken: String
+        @Field("csrfmiddlewaretoken") csrfToken: String,
+        // Aviso de spoiler, como en el formulario de la web. Null no manda el campo.
+        @Field("content_warning") contentWarning: String? = null,
+        @Field("sensitive") sensitive: String? = null
     ): retrofit2.Response<okhttp3.ResponseBody>
 
     // NUEVO METODO PARA EXTRAER LOS CONTADORES DE LAS COLECCIONES

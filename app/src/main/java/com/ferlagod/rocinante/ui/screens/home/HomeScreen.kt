@@ -460,9 +460,8 @@ fun HomeScreen(
             }
         }
 
-        // Lógica del cuadro de diálogo para publicaciones
+        // Publicar desde el feed: la hoja pide texto, privacidad y spoiler; aquí se envía.
         if (showPostDialog) {
-            var statusText by remember { mutableStateOf("") }
             var isSubmitting by remember { mutableStateOf(false) }
 
             val postSuccessMsg = stringResource(R.string.post_success)
@@ -470,79 +469,53 @@ fun HomeScreen(
             val serverErrorFormat = stringResource(R.string.profile_server_error, "%s")
             val sessionErrorFormat = stringResource(R.string.error_session_verification, "%s")
 
-            AlertDialog(
-                onDismissRequest = { if (!isSubmitting) showPostDialog = false },
-                title = { Text(stringResource(R.string.post_dialog_title), fontWeight = FontWeight.Bold) },
-                text = {
-                    OutlinedTextField(
-                        value = statusText,
-                        onValueChange = { statusText = it },
-                        label = { Text(stringResource(R.string.post_dialog_hint)) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 140.dp),
-                        enabled = !isSubmitting,
-                        maxLines = 10
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            if (statusText.isNotBlank()) {
-                                isSubmitting = true
-                                coroutineScope.launch {
-                                    try {
-                                        // Obtener el ID de usuario desde el HTML de la home
-                                        val profileUrl = uiState.profile?.id
-                                        val shelfUrl = if (profileUrl != null) "$profileUrl/books/to-read" else "${instanceUrl.trimEnd('/')}/"
-                                        val htmlResponse = api.getRawHtmlResponse(shelfUrl)
-                                        if (htmlResponse.isSuccessful) {
-                                            val html = htmlResponse.body()?.string() ?: ""
-                                            val userMatch = "name=[\"']user[\"'][^>]*?value=[\"'](\\d+)[\"']|value=[\"'](\\d+)[\"'][^>]*?name=[\"']user[\"']".toRegex(RegexOption.IGNORE_CASE).find(html)
-                                            val fallbackMatch = "data-user-id=[\"'](\\d+)[\"']".toRegex(RegexOption.IGNORE_CASE).find(html)
-                                            val userId = userMatch?.let { it.groups[1]?.value ?: it.groups[2]?.value } ?: fallbackMatch?.groups?.get(1)?.value
-                                            if (userId != null) {
-                                                val cookieJar = NetworkClient.lastOkHttpClient?.cookieJar as? com.ferlagod.rocinante.data.api.SessionCookieJar
-                                                val csrfToken = cookieJar?.currentCsrfToken() ?: ""
-                                                val response = api.createStatus(
-                                                    userId = userId,
-                                                    content = statusText,
-                                                    privacy = com.ferlagod.rocinante.data.repository.PostPrivacy.forPost(api),
-                                                    csrfToken = csrfToken
-                                                )
-                                                if (com.ferlagod.rocinante.utils.BookWyrmUtils.isWriteSuccess(response)) {
-                                                    showPostDialog = false
-                                                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, postSuccessMsg)
-                                                    viewModel.load(instanceUrl, username, cookie, forceRefresh = true)
-                                                } else {
-                                                    Toast.makeText(context, serverErrorFormat.format(response.code().toString()), Toast.LENGTH_LONG).show()
-                                                }
-                                            } else {
-                                                Toast.makeText(context, postErrorFormat.format(context.getString(R.string.post_error_user_id)), Toast.LENGTH_LONG).show()
-                                            }
-                                        } else {
-                                            Toast.makeText(context, sessionErrorFormat.format(htmlResponse.code().toString()), Toast.LENGTH_LONG).show()
-                                        }
-                                    } catch (e: Exception) {
-                                        if (e is kotlinx.coroutines.CancellationException) throw e
-                                        Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), Toast.LENGTH_LONG).show()
-                                    } finally {
-                                        isSubmitting = false
+            com.ferlagod.rocinante.ui.components.NewPostSheet(
+                api = api,
+                isSending = isSubmitting,
+                onDismiss = { if (!isSubmitting) showPostDialog = false },
+                onSubmit = { post ->
+                    isSubmitting = true
+                    coroutineScope.launch {
+                        try {
+                            // Obtener el ID de usuario desde el HTML de la home
+                            val profileUrl = uiState.profile?.id
+                            val shelfUrl = if (profileUrl != null) "$profileUrl/books/to-read" else "${instanceUrl.trimEnd('/')}/"
+                            val htmlResponse = api.getRawHtmlResponse(shelfUrl)
+                            if (htmlResponse.isSuccessful) {
+                                val html = htmlResponse.body()?.string() ?: ""
+                                val userMatch = "name=[\"']user[\"'][^>]*?value=[\"'](\\d+)[\"']|value=[\"'](\\d+)[\"'][^>]*?name=[\"']user[\"']".toRegex(RegexOption.IGNORE_CASE).find(html)
+                                val fallbackMatch = "data-user-id=[\"'](\\d+)[\"']".toRegex(RegexOption.IGNORE_CASE).find(html)
+                                val userId = userMatch?.let { it.groups[1]?.value ?: it.groups[2]?.value } ?: fallbackMatch?.groups?.get(1)?.value
+                                if (userId != null) {
+                                    val cookieJar = NetworkClient.lastOkHttpClient?.cookieJar as? com.ferlagod.rocinante.data.api.SessionCookieJar
+                                    val csrfToken = cookieJar?.currentCsrfToken() ?: ""
+                                    val response = api.createStatus(
+                                        userId = userId,
+                                        content = post.text,
+                                        privacy = post.privacy,
+                                        csrfToken = csrfToken,
+                                        contentWarning = post.contentWarning,
+                                        sensitive = post.contentWarning?.let { "on" }
+                                    )
+                                    if (com.ferlagod.rocinante.utils.BookWyrmUtils.isWriteSuccess(response)) {
+                                        showPostDialog = false
+                                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, postSuccessMsg)
+                                        viewModel.load(instanceUrl, username, cookie, forceRefresh = true)
+                                    } else {
+                                        Toast.makeText(context, serverErrorFormat.format(response.code().toString()), Toast.LENGTH_LONG).show()
                                     }
+                                } else {
+                                    Toast.makeText(context, postErrorFormat.format(context.getString(R.string.post_error_user_id)), Toast.LENGTH_LONG).show()
                                 }
+                            } else {
+                                Toast.makeText(context, sessionErrorFormat.format(htmlResponse.code().toString()), Toast.LENGTH_LONG).show()
                             }
-                        },
-                        enabled = !isSubmitting
-                    ) {
-                        Text(if (isSubmitting) stringResource(R.string.post_btn_sending) else stringResource(R.string.post_btn_publish))
-                    }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = { showPostDialog = false },
-                        enabled = !isSubmitting
-                    ) {
-                        Text(stringResource(R.string.post_btn_cancel))
+                        } catch (e: Exception) {
+                            if (e is kotlinx.coroutines.CancellationException) throw e
+                            Toast.makeText(context, com.ferlagod.rocinante.utils.NetworkErrors.message(context, e), Toast.LENGTH_LONG).show()
+                        } finally {
+                            isSubmitting = false
+                        }
                     }
                 }
             )
