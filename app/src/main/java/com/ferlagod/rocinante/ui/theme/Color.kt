@@ -72,3 +72,30 @@ val OnSurfaceDark = Color(0xFFE1E2E8)
 val SurfaceVariantDark = Color(0xFF43474E)
 val OnSurfaceVariantDark = Color(0xFFC4C6D0)
 val OutlineDark = Color(0xFF8E9099)
+
+/**
+ * Colores con significado propio que Material 3 no trae: las estrellas de una valoración, la
+ * difusión hecha y el corazón de favoritos. Cada uno tiene su tono claro y oscuro, para que
+ * no se queden fijos mientras el resto de la app cambia de tema o toma los colores del
+ * fondo de pantalla. Antes había tres amarillos distintos para las mismas estrellas.
+ */
+@androidx.compose.runtime.Immutable
+data class ExtendedColors(
+    val star: Color,
+    val boost: Color,
+    val favourite: Color
+)
+
+val LightExtendedColors = ExtendedColors(
+    star = Color(0xFFE09100),
+    boost = Color(0xFF2E7D32),
+    favourite = Color(0xFFD32F2F)
+)
+
+val DarkExtendedColors = ExtendedColors(
+    star = Color(0xFFFFC145),
+    boost = Color(0xFF81C784),
+    favourite = Color(0xFFFF6B6B)
+)
+
+val LocalExtendedColors = androidx.compose.runtime.staticCompositionLocalOf { LightExtendedColors }

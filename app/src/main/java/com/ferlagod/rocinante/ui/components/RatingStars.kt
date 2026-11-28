@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Ámbar de las estrellas, igual en todas las pantallas que muestran una valoración. */
-private val StarColor = Color(0xFFF5A623)
 
 /**
  * Fila de 5 estrellas (llena / media / vacía) que representa una valoración de 0.5 a 5.0.
@@ -58,7 +57,7 @@ fun RatingStars(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = StarColor,
+                tint = com.ferlagod.rocinante.ui.theme.RocinanteColors.star,
                 modifier = Modifier.size(starSize)
             )
         }

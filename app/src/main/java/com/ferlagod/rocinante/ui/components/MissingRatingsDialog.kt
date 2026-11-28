@@ -67,7 +67,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** El mismo ámbar que [RatingStars], para que las estrellas se vean iguales en todas partes. */
-private val StarColor = Color(0xFFF5A623)
 
 /**
  * Los libros leídos que no llevan estrellas, con las cinco a mano para ponérselas.
@@ -219,7 +218,7 @@ fun MissingRatingsDialog(
                                     Icon(
                                         imageVector = icon,
                                         contentDescription = null,
-                                        tint = if (isDone) StarColor.copy(alpha = 0.5f) else StarColor,
+                                        tint = if (isDone) com.ferlagod.rocinante.ui.theme.RocinanteColors.star.copy(alpha = 0.5f) else com.ferlagod.rocinante.ui.theme.RocinanteColors.star,
                                         modifier = Modifier
                                             .size(28.dp)
                                             .padding(end = 2.dp)

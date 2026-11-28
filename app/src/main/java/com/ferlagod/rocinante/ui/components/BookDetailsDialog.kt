@@ -160,25 +160,10 @@ import kotlinx.coroutines.launch
  * @param onDismiss Ejecuta la lógica para destruir o cerrar la pantalla modal actual.
  * @param onShelved Callback opcional invocado al clasificar el libro en un estante exitosamente.
  */
-/** Fila de 5 estrellas (llena / media / vacía) para una valoración de 0.5 a 5.0. */
+/** Fila de 5 estrellas de la ficha: la misma de toda la app, un punto más grande. */
 @Composable
 private fun BookRatingStars(rating: Double) {
-    val starColor = Color(0xFFF5A623)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        for (i in 1..5) {
-            val icon = when {
-                rating >= i -> Icons.Filled.Star
-                rating >= i - 0.5 -> Icons.Filled.StarHalf
-                else -> Icons.Filled.StarBorder
-            }
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = starColor,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-    }
+    RatingStars(rating = rating, starSize = 20.dp)
 }
 
 /**

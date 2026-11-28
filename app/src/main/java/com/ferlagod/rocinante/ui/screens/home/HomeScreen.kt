@@ -1640,14 +1640,14 @@ private fun ActivityItemCard(
                         Icon(
                             imageVector = Icons.Default.Repeat,
                             contentDescription = stringResource(R.string.activity_boost),
-                            tint = if (isBoosted) androidx.compose.ui.graphics.Color(0xFF4CAF50) else LocalContentColor.current,
+                            tint = if (isBoosted) com.ferlagod.rocinante.ui.theme.RocinanteColors.boost else LocalContentColor.current,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.activity_boost),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (isBoosted) androidx.compose.ui.graphics.Color(0xFF4CAF50) else LocalContentColor.current
+                            color = if (isBoosted) com.ferlagod.rocinante.ui.theme.RocinanteColors.boost else LocalContentColor.current
                         )
                     }
                 }
@@ -3058,7 +3058,7 @@ fun ActivityDetailsDialog(
                             Icon(
                                 imageVector = Icons.Default.Repeat,
                                 contentDescription = stringResource(R.string.activity_boost),
-                                tint = if (isBoosted) androidx.compose.ui.graphics.Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = if (isBoosted) com.ferlagod.rocinante.ui.theme.RocinanteColors.boost else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }

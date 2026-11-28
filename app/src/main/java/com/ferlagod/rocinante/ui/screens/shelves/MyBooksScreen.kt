@@ -1996,7 +1996,7 @@ fun ShelfNativeDetailScreen(
                                         Icon(
                                             imageVector = Icons.Filled.Favorite,
                                             contentDescription = null,
-                                            tint = Color(0xFFE53935),
+                                            tint = com.ferlagod.rocinante.ui.theme.RocinanteColors.favourite,
                                             modifier = Modifier
                                                 .align(Alignment.TopEnd)
                                                 .padding(top = 4.dp, end = 4.dp)
@@ -2498,7 +2498,7 @@ private fun ShelfBookGridCard(
                 Icon(
                     imageVector = Icons.Filled.Favorite,
                     contentDescription = null,
-                    tint = Color(0xFFE53935),
+                    tint = com.ferlagod.rocinante.ui.theme.RocinanteColors.favourite,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(top = 5.dp, end = 5.dp)
@@ -2523,7 +2523,7 @@ private fun ShelfBookGridCard(
                         Icon(
                             imageVector = Icons.Filled.Star,
                             contentDescription = null,
-                            tint = Color(0xFFFFB300),
+                            tint = com.ferlagod.rocinante.ui.theme.DarkExtendedColors.star,
                             modifier = Modifier.size(10.dp)
                         )
                         val ratingText = if (rating % 1.0 == 0.0) rating.toInt().toString() else rating.toString()

@@ -113,10 +113,20 @@ fun RocinanteTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography  = Typography,
-        shapes      = Shapes,
-        content     = content
-    )
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalExtendedColors provides if (darkTheme) DarkExtendedColors else LightExtendedColors
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography  = Typography,
+            shapes      = Shapes,
+            content     = content
+        )
+    }
 }
+
+/** Los colores propios de la app, junto a los de Material: `RocinanteColors.star`… */
+val RocinanteColors: ExtendedColors
+    @Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = LocalExtendedColors.current
