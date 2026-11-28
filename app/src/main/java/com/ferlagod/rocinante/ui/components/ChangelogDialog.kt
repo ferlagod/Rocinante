@@ -40,10 +40,10 @@ import com.ferlagod.rocinante.R
  */
 object Changelog {
     /** Versión a la que corresponde el texto de abajo. */
-    const val CURRENT_VERSION = "1.3.8"
+    const val CURRENT_VERSION = "1.4.3"
 
     /** Texto de las novedades de [CURRENT_VERSION]. */
-    val textRes = R.string.changelog_text_v1_3_8
+    val textRes = R.string.changelog_text_v1_4_3
 }
 
 /**
