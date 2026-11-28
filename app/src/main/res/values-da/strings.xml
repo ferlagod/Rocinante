@@ -781,4 +781,5 @@ Søgefejl rettet: Rettet fejlen, der forhindrede visning af bogdetaljer efter en
     <string name="notifications_retry">Prøv igen</string>
     <string name="notifications_error_title">Notifikationerne kunne ikke indlæses</string>
     <string name="notifications_unread_desc">Ulæst</string>
+    <string name="book_copy_title">Kopiér titel</string>
 </resources>

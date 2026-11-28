@@ -784,4 +784,5 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="notifications_retry">Try again</string>
     <string name="notifications_error_title">Notifications couldn\'t be loaded</string>
     <string name="notifications_unread_desc">Unread</string>
+    <string name="book_copy_title">Copy title</string>
 </resources>

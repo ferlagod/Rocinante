@@ -23,6 +23,8 @@ package com.ferlagod.rocinante.ui.components
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -1038,14 +1040,9 @@ fun BookDetailsDialog(
                 snackbarHost = { androidx.compose.material3.SnackbarHost(snackbarHost) },
                 topBar = {
                     TopAppBar(
-                        title = {
-                            Text(
-                                text = bookDetails.title ?: stringResource(R.string.book_details_fallback),
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                            )
-                        },
+                        // El título va entero en la cabecera, debajo; aquí, cortado a una línea,
+                        // solo lo repetía.
+                        title = {},
                         navigationIcon = {
                             IconButton(onClick = onDismiss) {
                                 Icon(
@@ -1285,47 +1282,105 @@ fun BookDetailsDialog(
                 }
             ) { innerPadding ->
                 Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                    // ── Cabecera: portada con las estrellas debajo ──
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                    // ── Cabecera: portada a un lado y, al otro, título entero, autor, estantería y
+                    // nota. Antes la portada iba centrada con las estrellas debajo y el título
+                    // solo en la barra, cortado a una línea: ocupaba media pantalla sin decir de
+                    // quién era el libro ni dónde estaba, y dejaba poco sitio a las pestañas.
+                    val bookTitle = bookDetails.title?.trim()?.takeIf { it.isNotEmpty() }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top
                     ) {
-                        // Subtítulo sobre la portada: la barra superior solo cabe una línea
-                        // con el título, así que el complemento se muestra aquí. Si el libro
-                        // no lo tiene, no se emite nada y no ocupa espacio.
-                        bookDetails.subtitle?.trim()?.takeIf { it.isNotEmpty() }?.let { subtitle ->
-                            Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = 24.dp)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                        }
-
                         val detailCoverUrl = bookDetails.cover?.url ?: fallbackCoverUrl
-                        if (detailCoverUrl.isNotBlank()) {
-                            // La portada copia el título: es lo que representa, y el título de
-                            // arriba no es una fila de datos que se pueda tocar.
-                            val bookTitle = bookDetails.title?.trim()?.takeIf { it.isNotEmpty() }
-                            AsyncImage(
-                                model = detailCoverUrl,
-                                contentDescription = stringResource(R.string.book_cover_detail_desc),
-                                modifier = Modifier
-                                    .width(120.dp)
-                                    .height(180.dp)
-                                    .then(
-                                        if (bookTitle != null) {
-                                            Modifier.clickable { copyToClipboard(bookTitle) }
-                                        } else Modifier
-                                    ),
-                                contentScale = ContentScale.Crop
-                            )
+                        Box(
+                            modifier = Modifier
+                                .width(96.dp)
+                                .height(144.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (detailCoverUrl.isNotBlank()) {
+                                AsyncImage(
+                                    model = detailCoverUrl,
+                                    contentDescription = stringResource(R.string.book_cover_detail_desc),
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    modifier = Modifier.size(36.dp)
+                                )
+                            }
                         }
-                        enrichment?.rating?.let { r ->
-                            Spacer(modifier = Modifier.height(8.dp))
-                            BookRatingStars(r)
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            // Mantener pulsado el título lo copia, como cualquier texto; antes
+                            // se copiaba tocando la portada, cosa que nadie iba a adivinar.
+                            Text(
+                                text = bookTitle ?: stringResource(R.string.book_details_fallback),
+                                style = MaterialTheme.typography.headlineSmall,
+                                maxLines = 4,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                modifier = if (bookTitle != null) {
+                                    Modifier.combinedClickable(
+                                        onClick = {},
+                                        onLongClick = { copyToClipboard(bookTitle) },
+                                        onLongClickLabel = stringResource(R.string.book_copy_title)
+                                    )
+                                } else Modifier
+                            )
+                            bookDetails.subtitle?.trim()?.takeIf { it.isNotEmpty() }?.let { subtitle ->
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                            }
+                            enrichment?.authorName?.takeIf { it.isNotBlank() }?.let { author ->
+                                Text(
+                                    text = author,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                            }
+                            val shelfLabel = when (activeShelf) {
+                                "to-read" -> stringResource(R.string.shelf_chip_to_read)
+                                "reading" -> stringResource(R.string.shelf_chip_reading)
+                                "read" -> stringResource(R.string.shelf_chip_read)
+                                "stopped-reading" -> stringResource(R.string.shelf_stopped_title)
+                                else -> null
+                            }
+                            if (shelfLabel != null) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Surface(
+                                    shape = MaterialTheme.shapes.small,
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                ) {
+                                    Text(
+                                        text = shelfLabel,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                            enrichment?.rating?.let { r ->
+                                Spacer(modifier = Modifier.height(4.dp))
+                                BookRatingStars(r)
+                            }
                         }
                     }
 
@@ -1398,7 +1453,7 @@ fun BookDetailsDialog(
                                         ) {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
+                                                verticalAlignment = Alignment.Top,
                                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                                             ) {
                                                 val avatarUrl = review.actorAvatarUrl
@@ -1445,16 +1500,31 @@ fun BookDetailsDialog(
                                                     }
                                                     Spacer(modifier = Modifier.height(2.dp))
                                                     val dateStr = review.published ?: ""
+                                                    // La fecha en el formato del idioma («3 nov 2026»)
+                                                    // y no en ISO; si no se entiende, tal cual llega.
                                                     val shortDate = when {
                                                         dateStr.isBlank() -> stringResource(R.string.book_review_date_unknown)
-                                                        dateStr.contains("T") -> dateStr.substringBefore("T")
-                                                        else -> dateStr
+                                                        dateStr.contains("T") ->
+                                                            formatDetailDate(dateStr.substringBefore("T")) ?: dateStr.substringBefore("T")
+                                                        else -> formatDetailDate(dateStr) ?: dateStr
                                                     }
                                                     Text(
                                                         text = shortDate,
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = MaterialTheme.colorScheme.secondary
                                                     )
+                                                    // Un trozo de la reseña: antes la tarjeta solo
+                                                    // decía quién y cuándo, y había que abrirlas
+                                                    // todas para saber si valía la pena leerlas.
+                                                    if (cleanReview.isNotBlank()) {
+                                                        Spacer(modifier = Modifier.height(6.dp))
+                                                        Text(
+                                                            text = cleanReview,
+                                                            style = MaterialTheme.typography.bodyMedium,
+                                                            maxLines = 3,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
