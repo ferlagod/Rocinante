@@ -785,4 +785,8 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="notifications_error_title">Notifications couldn\'t be loaded</string>
     <string name="notifications_unread_desc">Unread</string>
     <string name="book_copy_title">Copy title</string>
+    <string name="progress_current_pages_total">You were on page %1$d of %2$d</string>
+    <string name="progress_current_pages">You were on page %1$d</string>
+    <string name="progress_current_percent">You were at %1$d%%</string>
+    <string name="progress_quick_desc">Add %1$s</string>
 </resources>

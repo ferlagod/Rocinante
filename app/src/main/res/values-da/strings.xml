@@ -782,4 +782,8 @@ Søgefejl rettet: Rettet fejlen, der forhindrede visning af bogdetaljer efter en
     <string name="notifications_error_title">Notifikationerne kunne ikke indlæses</string>
     <string name="notifications_unread_desc">Ulæst</string>
     <string name="book_copy_title">Kopiér titel</string>
+    <string name="progress_current_pages_total">Du var på side %1$d af %2$d</string>
+    <string name="progress_current_pages">Du var på side %1$d</string>
+    <string name="progress_current_percent">Du var nået %1$d %%</string>
+    <string name="progress_quick_desc">Læg %1$s til</string>
 </resources>

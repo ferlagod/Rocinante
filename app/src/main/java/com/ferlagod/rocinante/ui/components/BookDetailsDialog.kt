@@ -121,6 +121,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -2561,6 +2563,53 @@ private fun ReadingProgressDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            // ── Por dónde se iba y atajos para sumar ──
+            // Lo más habitual es leer un rato y sumar unas páginas: con los atajos basta un
+            // toque, sin teclado. Parten de lo escrito o, si aún no hay nada, de lo guardado.
+            val savedInMode: Int? = currentProgress?.let { cp ->
+                when {
+                    mode == ProgressMode.PAGES && cp.mode == "PG" -> cp.progress
+                    mode == ProgressMode.PERCENT && cp.mode == "PCT" -> cp.progress
+                    mode == ProgressMode.EBOOK && cp.mode == "PCT" && ebookTotal != null ->
+                        ebookTotal * cp.progress / 100
+                    else -> null
+                }
+            }
+            currentProgress?.let { cp ->
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = when {
+                        cp.mode == "PCT" -> stringResource(R.string.progress_current_percent, cp.progress)
+                        printedPages != null -> stringResource(R.string.progress_current_pages_total, cp.progress, printedPages)
+                        else -> stringResource(R.string.progress_current_pages, cp.progress)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            val steps = if (mode == ProgressMode.PERCENT) listOf(5, 10, 25) else listOf(10, 25, 50)
+            val cap = when (mode) {
+                ProgressMode.PERCENT -> 100
+                ProgressMode.PAGES -> printedPages
+                ProgressMode.EBOOK -> ebookTotal
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                steps.forEach { step ->
+                    val label = if (mode == ProgressMode.PERCENT) "+$step %" else "+$step"
+                    val desc = stringResource(R.string.progress_quick_desc, label)
+                    androidx.compose.material3.AssistChip(
+                        onClick = {
+                            val base = enteredNumber ?: savedInMode ?: 0
+                            val next = (base + step).let { if (cap != null) it.coerceAtMost(cap) else it }
+                            progressInput = next.toString()
+                        },
+                        label = { Text(label) },
+                        modifier = Modifier.semantics { contentDescription = desc }
+                    )
+                }
             }
 
             // Configuración ya fijada: un recordatorio discreto y el enlace para cambiarla.
