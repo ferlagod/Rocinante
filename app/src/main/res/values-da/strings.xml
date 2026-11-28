@@ -790,4 +790,8 @@ Søgefejl rettet: Rettet fejlen, der forhindrede visning af bogdetaljer efter en
     <string name="settings_dynamic_color_desc">Brug telefonens farver (Material You) i stedet for Rocinantes egne</string>
     <string name="settings_pure_black">Helt sort</string>
     <string name="settings_pure_black_desc">Sort baggrund i mørkt tema, bedre til OLED-skærme og om natten</string>
+    <string name="login_error_instance">Skriv din instans, fx bookwyrm.social</string>
+    <string name="login_error_username">Skriv dit brugernavn</string>
+    <string name="login_username_hint">Du kan også skrive @bruger@instans</string>
+    <string name="login_find_instance">Kender du ikke din instans? Se listen</string>
 </resources>

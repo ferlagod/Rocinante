@@ -16,4 +16,19 @@ class InstanceUrlTest {
         assertEquals("http://localhost:8000", InstanceUrl.normalize("http://localhost:8000/"))
         assertEquals("", InstanceUrl.normalize("   "))
     }
+
+    @Test
+    fun `separa un handle del fediverso en usuario e instancia`() {
+        assertEquals("ana" to "bookwyrm.es", InstanceUrl.splitHandle("@ana@bookwyrm.es"))
+        assertEquals("ana" to "bookwyrm.es", InstanceUrl.splitHandle(" ana@BookWyrm.es "))
+    }
+
+    @Test
+    fun `un nombre suelto o raro no es un handle`() {
+        assertEquals(null, InstanceUrl.splitHandle("ana"))
+        assertEquals(null, InstanceUrl.splitHandle("@ana"))
+        assertEquals(null, InstanceUrl.splitHandle("ana@localhost"))
+        assertEquals(null, InstanceUrl.splitHandle("a@b@c.es"))
+        assertEquals(null, InstanceUrl.splitHandle("ana maria@bookwyrm.es"))
+    }
 }

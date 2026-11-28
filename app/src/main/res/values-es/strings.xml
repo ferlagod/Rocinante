@@ -798,4 +798,8 @@ Corrección en búsquedas: Arreglado el fallo que impedía abrir los detalles de
     <string name="settings_dynamic_color_desc">Usa los colores de tu móvil (Material You) en lugar de los de Rocinante</string>
     <string name="settings_pure_black">Negro puro</string>
     <string name="settings_pure_black_desc">Fondo negro en el tema oscuro, mejor para pantallas OLED y de noche</string>
+    <string name="login_error_instance">Escribe tu instancia, p. ej. bookwyrm.social</string>
+    <string name="login_error_username">Escribe tu nombre de usuario</string>
+    <string name="login_username_hint">También puedes escribir @usuario@instancia</string>
+    <string name="login_find_instance">¿No sabes cuál es tu instancia? Ver la lista</string>
 </resources>

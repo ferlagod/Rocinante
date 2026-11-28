@@ -35,6 +35,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +70,27 @@ fun LoginScreen(onLoginSuccess: (String, String, String) -> Unit) {
     var instanceUrl by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var showWebView by remember { mutableStateOf(false) }
+    // Se marcan los campos vacíos solo después de intentar entrar, no mientras se escribe.
+    var triedSubmit by remember { mutableStateOf(false) }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+
+    // «@ana@bookwyrm.es» escrito en «usuario»: se reparte entre los dos campos.
+    fun applyHandle() {
+        val handle = com.ferlagod.rocinante.utils.InstanceUrl.splitHandle(username) ?: return
+        username = handle.first
+        if (instanceUrl.isBlank()) instanceUrl = handle.second
+    }
+
+    fun submit() {
+        applyHandle()
+        triedSubmit = true
+        val normalized = com.ferlagod.rocinante.utils.InstanceUrl.normalize(instanceUrl)
+        if (normalized.isNotBlank() && username.isNotBlank()) {
+            focusManager.clearFocus()
+            instanceUrl = normalized
+            showWebView = true
+        }
+    }
 
     // Animación de entrada suave al aparecer
     var visible by remember { mutableStateOf(false) }
@@ -92,11 +119,15 @@ fun LoginScreen(onLoginSuccess: (String, String, String) -> Unit) {
                         )
                     )
             ) {
+            // Se desplaza: con el teclado abierto, o con letra grande, el formulario no cabía y
+            // el botón de entrar quedaba debajo del teclado.
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .safeDrawingPadding()
-                    .padding(horizontal = 28.dp)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 28.dp, vertical = 24.dp)
                     .alpha(alpha),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -153,12 +184,24 @@ fun LoginScreen(onLoginSuccess: (String, String, String) -> Unit) {
                             color = MaterialTheme.colorScheme.onSurface
                         )
 
+                        val instanceMissing = triedSubmit &&
+                            com.ferlagod.rocinante.utils.InstanceUrl.normalize(instanceUrl).isBlank()
                         OutlinedTextField(
                             value = instanceUrl,
                             onValueChange = { instanceUrl = it },
                             label = { Text(stringResource(R.string.login_field_instance)) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
+                            isError = instanceMissing,
+                            supportingText = if (instanceMissing) {
+                                { Text(stringResource(R.string.login_error_instance)) }
+                            } else null,
+                            // Teclado de direcciones, sin autocorrección que cambie el dominio.
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
+                                autoCorrectEnabled = false,
+                                imeAction = androidx.compose.ui.text.input.ImeAction.Next
+                            ),
                             shape = RoundedCornerShape(12.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor   = MaterialTheme.colorScheme.primary,
@@ -167,12 +210,37 @@ fun LoginScreen(onLoginSuccess: (String, String, String) -> Unit) {
                             )
                         )
 
+                        val usernameMissing = triedSubmit && username.isBlank()
                         OutlinedTextField(
                             value = username,
                             onValueChange = { username = it },
                             label = { Text(stringResource(R.string.login_field_username)) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                // Al salir del campo, y no mientras se escribe: a mitad de
+                                // «bookwyrm.social» ya parecería una dirección completa.
+                                .onFocusChanged { if (!it.isFocused) applyHandle() }
+                                .semantics {
+                                    contentType = androidx.compose.ui.autofill.ContentType.Username
+                                },
                             singleLine = true,
+                            isError = usernameMissing,
+                            supportingText = {
+                                Text(
+                                    stringResource(
+                                        if (usernameMissing) R.string.login_error_username
+                                        else R.string.login_username_hint
+                                    )
+                                )
+                            },
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Email,
+                                autoCorrectEnabled = false,
+                                imeAction = androidx.compose.ui.text.input.ImeAction.Go
+                            ),
+                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                                onGo = { submit() }
+                            ),
                             shape = RoundedCornerShape(12.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -182,13 +250,7 @@ fun LoginScreen(onLoginSuccess: (String, String, String) -> Unit) {
                         )
 
                         Button(
-                            onClick = {
-                                val normalized = com.ferlagod.rocinante.utils.InstanceUrl.normalize(instanceUrl)
-                                if (normalized.isNotBlank() && username.isNotBlank()) {
-                                    instanceUrl = normalized
-                                    showWebView = true
-                                }
-                            },
+                            onClick = { submit() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp),
@@ -227,7 +289,18 @@ fun LoginScreen(onLoginSuccess: (String, String, String) -> Unit) {
                     )
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                // Quien llega sin saber en qué instancia está, o sin cuenta, tiene aquí el
+                // directorio oficial de instancias.
+                TextButton(
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://joinbookwyrm.com/instances/"))
+                        context.startActivity(intent)
+                    }
+                ) {
+                    Text(stringResource(R.string.login_find_instance))
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     text = stringResource(R.string.login_footer),

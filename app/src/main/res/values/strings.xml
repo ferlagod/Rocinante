@@ -793,4 +793,8 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="settings_dynamic_color_desc">Use your device colors (Material You) instead of Rocinante\'s own</string>
     <string name="settings_pure_black">Pure black</string>
     <string name="settings_pure_black_desc">Black background in dark theme, easier on OLED screens and at night</string>
+    <string name="login_error_instance">Enter your instance, e.g. bookwyrm.social</string>
+    <string name="login_error_username">Enter your username</string>
+    <string name="login_username_hint">You can also type @user@instance</string>
+    <string name="login_find_instance">Don\'t know your instance? See the list</string>
 </resources>

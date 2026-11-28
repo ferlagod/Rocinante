@@ -52,4 +52,19 @@ object InstanceUrl {
         if (authority.isEmpty()) return ""
         return "$scheme://$authority"
     }
+
+    /**
+     * Separa un handle del fediverso («@ana@bookwyrm.es» o «ana@bookwyrm.es») en usuario e
+     * instancia. Es como se lo sabe mucha gente, y escribirlo entero en «usuario» ahorra
+     * rellenar los dos campos. Null si no tiene esa forma.
+     */
+    fun splitHandle(raw: String): Pair<String, String>? {
+        val text = raw.trim().removePrefix("@")
+        val at = text.indexOf('@')
+        if (at <= 0 || at != text.lastIndexOf('@')) return null
+        val user = text.substring(0, at)
+        val host = text.substring(at + 1).trim().trimEnd('/', '.')
+        if (user.any { it.isWhitespace() } || host.isEmpty() || !host.contains('.') || host.contains('/')) return null
+        return user to host.lowercase()
+    }
 }
