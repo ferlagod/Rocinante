@@ -156,10 +156,8 @@ fun ServerAnnouncementCard(
                     }
                 }
 
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(28.dp)
-                ) {
+                // Sin tamaño propio: el de serie es el mínimo que se acierta con el dedo.
+                IconButton(onClick = onDismiss) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.server_announcement_dismiss),

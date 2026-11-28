@@ -29,7 +29,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -47,7 +48,17 @@ fun RatingStars(
     modifier: Modifier = Modifier,
     starSize: Dp = 16.dp
 ) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+    // Para TalkBack las cinco estrellas son una sola cosa: «Valorado con 4,5 de 5». Sin esto
+    // no se leía nada, porque cada estrella es un icono decorativo.
+    val format = java.text.NumberFormat.getInstance().apply { maximumFractionDigits = 1 }
+    val description = androidx.compose.ui.res.stringResource(
+        com.ferlagod.rocinante.R.string.activity_rating_desc,
+        format.format(rating)
+    )
+    Row(
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         for (i in 1..5) {
             val icon = when {
                 rating >= i -> Icons.Filled.Star

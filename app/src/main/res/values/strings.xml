@@ -770,4 +770,7 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="activity_spoiler_show">Show</string>
     <string name="activity_spoiler_hide">Hide spoiler</string>
     <string name="activity_rating_desc">Rated %1$s out of 5</string>
+    <string name="share_footer">— Shared with the Rocinante app</string>
+    <string name="share_action">Share</string>
+    <string name="post_error_user_id">your user couldn\'t be identified on the instance</string>
 </resources>

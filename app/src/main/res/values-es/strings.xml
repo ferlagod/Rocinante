@@ -775,4 +775,7 @@ Corrección en búsquedas: Arreglado el fallo que impedía abrir los detalles de
     <string name="activity_spoiler_show">Mostrar</string>
     <string name="activity_spoiler_hide">Ocultar spoiler</string>
     <string name="activity_rating_desc">Valorado con %1$s de 5</string>
+    <string name="share_footer">— Compartido con la app Rocinante</string>
+    <string name="share_action">Compartir</string>
+    <string name="post_error_user_id">no se ha podido identificar tu usuario en la instancia</string>
 </resources>

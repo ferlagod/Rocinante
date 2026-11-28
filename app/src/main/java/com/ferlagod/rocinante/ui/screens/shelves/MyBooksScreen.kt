@@ -2524,12 +2524,12 @@ private fun ShelfBookGridCard(
                             imageVector = Icons.Filled.Star,
                             contentDescription = null,
                             tint = com.ferlagod.rocinante.ui.theme.DarkExtendedColors.star,
-                            modifier = Modifier.size(10.dp)
+                            modifier = Modifier.size(12.dp)
                         )
-                        val ratingText = if (rating % 1.0 == 0.0) rating.toInt().toString() else rating.toString()
+                        // Con el separador decimal del idioma («4,5»), como en la lista.
                         Text(
-                            text = ratingText,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            text = formatStars(rating),
+                            style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )

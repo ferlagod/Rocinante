@@ -314,25 +314,7 @@ fun HomeScreen(
                             viewModel.toggleBoost(item.objectId, instanceUrl)
                         }
                     },
-                    onShareClick = { item -> 
-                        val shareText = buildString {
-                            append(item.actorName.ifEmpty { context.getString(R.string.text_someone) })
-                            append(context.getString(R.string.share_on_bookwyrm))
-                            if (item.content.isNotBlank()) {
-                                append("\n\n\"")
-                                append(item.content.take(200))
-                                if (item.content.length > 200) append("...")
-                                append("\"")
-                            }
-                            append("\n\n— Compartido con la app Rocinante")
-                        }
-                        val sendIntent: Intent = Intent().apply {
-                            action = Intent.ACTION_SEND
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                            type = "text/plain"
-                        }
-                        context.startActivity(Intent.createChooser(sendIntent, null))
-                    },
+                    onShareClick = { item -> shareActivity(context, item) },
                     onLoadMore = { viewModel.loadMoreActivities() },
                     onItemClick = { selectedActivity = it },
                     api = api,
@@ -503,7 +485,7 @@ fun HomeScreen(
                                                     Toast.makeText(context, serverErrorFormat.format(response.code().toString()), Toast.LENGTH_LONG).show()
                                                 }
                                             } else {
-                                                Toast.makeText(context, postErrorFormat.format("User ID missing from HTML"), Toast.LENGTH_LONG).show()
+                                                Toast.makeText(context, postErrorFormat.format(context.getString(R.string.post_error_user_id)), Toast.LENGTH_LONG).show()
                                             }
                                         } else {
                                             Toast.makeText(context, sessionErrorFormat.format(htmlResponse.code().toString()), Toast.LENGTH_LONG).show()
@@ -557,26 +539,7 @@ fun HomeScreen(
                         viewModel.toggleBoost(activity.objectId, instanceUrl)
                     }
                 },
-                onShareClick = { 
-                    val shareText = buildString {
-                        append(activity.actorName.ifEmpty { context.getString(R.string.text_someone) })
-                        append(context.getString(R.string.share_on_bookwyrm))
-                        if (activity.content.isNotBlank() && activity.content != context.getString(R.string.text_no_content)) {
-                            append("\n\n\"")
-                            append(activity.content.take(200))
-                            if (activity.content.length > 200) append("...")
-                            append("\"")
-                        }
-                        append("\n\n— Compartido con la app Rocinante")
-                    }
-                    val sendIntent: Intent = Intent().apply {
-                        action = Intent.ACTION_SEND
-                        putExtra(Intent.EXTRA_TEXT, shareText)
-                        type = "text/plain"
-                    }
-                    val shareIntent = Intent.createChooser(sendIntent, null)
-                    context.startActivity(shareIntent)
-                },
+                onShareClick = { shareActivity(context, activity) },
                 onReplySubmit = { replyText, onResult ->
                     viewModel.replyToStatus(
                         statusUrl = activity.objectId,
@@ -681,6 +644,39 @@ fun HomeScreen(
         }
     }
     }
+}
+
+/**
+ * Comparte una actividad fuera de la app: quién, el libro si se sabe, y un trozo del texto.
+ * El spoiler no se copia: quien recibe el mensaje no tiene botón para taparlo.
+ */
+internal fun shareActivity(context: android.content.Context, item: TimelineUiItem) {
+    val shareText = buildString {
+        append(item.actorName.ifEmpty { context.getString(R.string.text_someone) })
+        append(context.getString(R.string.share_on_bookwyrm))
+        item.bookTitle?.let { title ->
+            append("\n📖 ")
+            append(title)
+            item.bookAuthor?.let { append(" — ").append(it) }
+        }
+        val content = item.content
+        if (item.contentWarning == null && content.isNotBlank() &&
+            content != context.getString(R.string.text_no_content)
+        ) {
+            append("\n\n\"")
+            append(content.take(200))
+            if (content.length > 200) append("…")
+            append("\"")
+        }
+        append("\n\n")
+        append(context.getString(R.string.share_footer))
+    }
+    val sendIntent = Intent().apply {
+        action = Intent.ACTION_SEND
+        putExtra(Intent.EXTRA_TEXT, shareText)
+        type = "text/plain"
+    }
+    context.startActivity(Intent.createChooser(sendIntent, null))
 }
 
 /**
@@ -1658,7 +1654,7 @@ private fun ActivityItemCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Share,
-                        contentDescription = "Compartir",
+                        contentDescription = stringResource(R.string.share_action),
                         tint = LocalContentColor.current,
                         modifier = Modifier.size(20.dp)
                     )
@@ -3066,7 +3062,7 @@ fun ActivityDetailsDialog(
                     IconButton(onClick = onShareClick) {
                         Icon(
                             imageVector = Icons.Default.Share,
-                            contentDescription = "Compartir",
+                            contentDescription = stringResource(R.string.share_action),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

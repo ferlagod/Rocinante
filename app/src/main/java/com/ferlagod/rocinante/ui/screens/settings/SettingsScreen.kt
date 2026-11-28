@@ -142,7 +142,7 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.nav_settings)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -172,7 +172,10 @@ fun SettingsScreen(
             item {
                 SettingsItem(
                     title = stringResource(R.string.settings_language),
-                    subtitle = AppCompatDelegate.getApplicationLocales().toLanguageTags().ifEmpty { "Sistema" },
+                    // El nombre del idioma en sí mismo («Español», «Dansk»), no su código («es-ES»).
+                    subtitle = AppCompatDelegate.getApplicationLocales().get(0)?.let { locale ->
+                        locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) }
+                    } ?: stringResource(R.string.settings_theme_system),
                     icon = Icons.Default.Language,
                     onClick = { showLanguageDialog = true }
                 )
