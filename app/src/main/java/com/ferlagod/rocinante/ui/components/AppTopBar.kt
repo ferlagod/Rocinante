@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -59,25 +60,42 @@ import com.ferlagod.rocinante.R
 fun AppTopBar(
     title: String,
     onSettingsClick: () -> Unit,
-    scrollBehavior: TopAppBarScrollBehavior? = null
+    scrollBehavior: TopAppBarScrollBehavior? = null,
+    // Dentro de una pantalla de detalle (una estantería abierta): flecha de volver en lugar
+    // del logo.
+    onBack: (() -> Unit)? = null
 ) {
     TopAppBar(
+        navigationIcon = {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.action_back)
+                    )
+                }
+            }
+        },
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Logo miniatura en la top bar
-                Image(
-                    painter = painterResource(id = R.drawable.ic_rocinante_logo),
-                    contentDescription = "Rocinante",
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
+                if (onBack == null) {
+                    // Logo miniatura en la top bar; es decoración, el nombre ya está en el título.
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_rocinante_logo),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                }
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
         },

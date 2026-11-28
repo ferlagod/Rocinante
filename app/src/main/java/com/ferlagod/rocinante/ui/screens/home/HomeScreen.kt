@@ -154,6 +154,9 @@ fun HomeScreen(
     // Sube al pedir desde el feed vacío «buscar gente»: la búsqueda se abre ya en personas.
     var openUserSearchKey by remember { mutableStateOf(0) }
 
+    // Estantería abierta en «Mis libros», para que la barra de arriba diga cuál y deje volver.
+    var shelfHeader by remember { mutableStateOf<com.ferlagod.rocinante.ui.screens.shelves.ShelfHeader?>(null) }
+
     // La barra de arriba se esconde al bajar por una lista y vuelve al subir, para dejar más
     // pantalla al contenido. Al cambiar de pestaña se enseña entera otra vez.
     val topBarScroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -281,11 +284,13 @@ fun HomeScreen(
             modifier = Modifier.nestedScroll(topBarScroll.nestedScrollConnection),
             snackbarHost = { SnackbarHost(snackbarHost) },
             topBar = {
+                val openShelf = shelfHeader.takeIf { uiState.selectedTab == 1 }
                 AppTopBar(
                     scrollBehavior = topBarScroll,
+                    onBack = openShelf?.onBack,
                     title = when (uiState.selectedTab) {
                         0 -> stringResource(R.string.nav_activity)
-                        1 -> stringResource(R.string.nav_my_books)
+                        1 -> openShelf?.title ?: stringResource(R.string.nav_my_books)
                         2 -> stringResource(R.string.nav_search)
                         3 -> stringResource(R.string.nav_notifications)
                         else -> stringResource(R.string.nav_profile)
@@ -359,7 +364,8 @@ fun HomeScreen(
                         backToShelvesKey = backToShelvesKey,
                         // El carrusel tiene compuestas también las pestañas de al lado; solo la
                         // que se está viendo puede quedarse con el botón de atrás del móvil.
-                        isActive = uiState.selectedTab == 1
+                        isActive = uiState.selectedTab == 1,
+                        onHeaderChange = { shelfHeader = it }
                     )
                 }
 

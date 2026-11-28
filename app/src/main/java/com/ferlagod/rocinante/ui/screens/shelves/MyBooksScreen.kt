@@ -55,6 +55,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -92,6 +94,8 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -143,6 +147,12 @@ import kotlinx.coroutines.sync.withPermit
  * @property bookCovers Lista de URLs de portadas para mostrar una vista previa.
  * @property fullUrl URL de la colección original en la API.
  */
+/**
+ * Lo que la barra de arriba de la app enseña mientras se está dentro de una estantería: su
+ * nombre (o el de la serie, el autor o el recorte abiertos) y cómo volver un paso atrás.
+ */
+data class ShelfHeader(val title: String, val onBack: () -> Unit)
+
 data class ShelfUiItem(
     val slug: String,
     val title: String,
@@ -193,6 +203,38 @@ private fun CoverFan(books: List<ShelfBookItem>) {
                     contentScale = ContentScale.Crop
                 )
             }
+        }
+    }
+}
+
+/**
+ * Hasta tres portadas montadas una sobre otra, para la tarjeta de cada estantería: dan una
+ * idea de qué hay dentro sin abrirla. Sin portadas no ocupa nada.
+ */
+@Composable
+private fun MiniCoverStack(books: List<ShelfBookItem>) {
+    val covers = books.mapNotNull { it.cover?.url?.takeIf { url -> url.isNotBlank() } }.take(3)
+    if (covers.isEmpty()) return
+    val coverWidth = 36.dp
+    val step = 14.dp
+    Box(
+        modifier = Modifier
+            .padding(start = 12.dp)
+            .width(coverWidth + step * (covers.size - 1))
+            .height(54.dp)
+    ) {
+        covers.forEachIndexed { i, url ->
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .offset(x = step * i)
+                    .width(coverWidth)
+                    .height(54.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+            )
         }
     }
 }
@@ -396,7 +438,10 @@ fun MyBooksScreen(
     targetFilter: com.ferlagod.rocinante.utils.ShelfFilter? = null,
     onTargetConsumed: () -> Unit = {},
     backToShelvesKey: Int = 0,
-    isActive: Boolean = true
+    isActive: Boolean = true,
+    // Se avisa al entrar y salir de una estantería, para que la barra de arriba diga dónde se
+    // está y lleve la flecha de volver.
+    onHeaderChange: (ShelfHeader?) -> Unit = {}
 ) {
     // Cada estantería con lo suyo. La cuarta que trae BookWyrm de serie —los libros que se
     // dejaron a medias— estaba sin enseñar, así que para verlos había que ir a la web; los
@@ -509,22 +554,35 @@ fun MyBooksScreen(
         }
     }
 
+    // Lo guardado de cada estantería, para enseñar en su tarjeta cuántos libros tiene y unas
+    // portadas. Es la caché que ya se llena al abrirlas: no cuesta ninguna petición, y una
+    // estantería que aún no se ha abierto nunca sale sin número en vez de con un cero falso.
+    var shelfPreviews by remember { mutableStateOf<Map<String, List<ShelfBookItem>>>(emptyMap()) }
+    val everySlug = everyShelf.map { it.slug }
+    LaunchedEffect(everySlug, selectedShelfSlug == null) {
+        if (selectedShelfSlug != null) return@LaunchedEffect
+        shelfPreviews = everySlug.mapNotNull { slug ->
+            ownShelvesCache.loadShelfBooks(slug)?.let { slug to it }
+        }.toMap()
+    }
+
     if (selectedShelf == null) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            // El título con el más al lado: crear una estantería es cosa de esta pantalla, no
-            // de la lista, así que va arriba y se queda quieto aunque las tarjetas se muevan.
+            // La explicación con el más al lado: crear una estantería es cosa de esta pantalla,
+            // no de la lista, así que va arriba y se queda quieto aunque las tarjetas se muevan.
+            // El título «Mis libros» ya lo dice la barra de arriba; aquí estaba repetido.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.shelf_screen_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    text = stringResource(R.string.shelf_screen_subtitle),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
                 // El más se puede quitar desde «editar página»: quien no se hace
@@ -538,12 +596,6 @@ fun MyBooksScreen(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.shelf_screen_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.secondary
-            )
             Spacer(modifier = Modifier.height(8.dp))
 
             // Cuatro tarjetas como mucho en una pantalla alta: arriba dejan medio móvil en
@@ -572,8 +624,9 @@ fun MyBooksScreen(
                             onClick = { selectedShelfSlug = shelf.slug },
                             modifier = Modifier.fillMaxWidth()
                         ) {
+                            val preview = shelfPreviews[shelf.slug]
                             Row(
-                                modifier = Modifier.padding(20.dp),
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
@@ -583,19 +636,29 @@ fun MyBooksScreen(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = shelf.title,
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.SemiBold
                                     )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = shelf.description,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    preview?.let { books ->
+                                        Text(
+                                            text = pluralStringResource(R.plurals.series_books_count, books.size, books.size),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    if (shelf.description.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = shelf.description,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
+                                preview?.let { books -> MiniCoverStack(books) }
                             }
                         }
                     }
@@ -683,7 +746,8 @@ fun MyBooksScreen(
                         )
                     }
                 },
-                backEnabled = isActive
+                backEnabled = isActive,
+                onHeaderChange = onHeaderChange
             )
         }
     }
@@ -737,7 +801,8 @@ fun ShelfNativeDetailScreen(
     // Se invoca al pedir «actualizar datos», para que también se vuelva a mirar qué
     // estanterías tiene el usuario: es el momento en que uno espera que todo se repase.
     onResync: () -> Unit = {},
-    backEnabled: Boolean = true
+    backEnabled: Boolean = true,
+    onHeaderChange: (ShelfHeader?) -> Unit = {}
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -1476,24 +1541,26 @@ fun ShelfNativeDetailScreen(
                         com.ferlagod.rocinante.ui.components.formatLabel(f.name)
                 }
             }
-            Text(
-                text = when {
-                    filterTitle != null -> filterTitle
-                    openSeriesUrl != null ->
-                        seriesGroups.firstOrNull { it.url == openSeriesUrl }?.name ?: shelf.title
-                    openAuthorKey != null ->
-                        authorGroups.firstOrNull { it.key == openAuthorKey }?.name ?: shelf.title
-                    showSeriesList -> stringResource(R.string.series_title)
-                    showAuthorList -> stringResource(R.string.authors_title)
-                    else -> shelf.title
-                },
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-            )
+            val headerTitle = when {
+                filterTitle != null -> filterTitle
+                openSeriesUrl != null ->
+                    seriesGroups.firstOrNull { it.url == openSeriesUrl }?.name ?: shelf.title
+                openAuthorKey != null ->
+                    authorGroups.firstOrNull { it.key == openAuthorKey }?.name ?: shelf.title
+                showSeriesList -> stringResource(R.string.series_title)
+                showAuthorList -> stringResource(R.string.authors_title)
+                else -> shelf.title
+            }
+            // El nombre va en la barra de arriba de la app, con la flecha de volver, como en
+            // cualquier pantalla de detalle; antes la barra seguía diciendo «Mis libros» y
+            // aquí había un título más y un botón «Volver».
+            val currentGoBack by rememberUpdatedState(goBack)
+            LaunchedEffect(headerTitle) {
+                onHeaderChange(ShelfHeader(headerTitle) { currentGoBack() })
+            }
+            DisposableEffect(Unit) {
+                onDispose { onHeaderChange(null) }
+            }
         }
         Row(
             modifier = Modifier
@@ -1502,8 +1569,24 @@ fun ShelfNativeDetailScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedButton(onClick = goBack) {
-                Text(stringResource(R.string.shelf_back))
+            // Cuántos hay en lo que se está viendo: la estantería, la serie, el autor o el
+            // recorte. En las listas de series y autores, cuántos de ellos.
+            val shownCount = when {
+                showSeriesList && openSeriesUrl == null -> seriesGroups.size
+                showAuthorList && openAuthorKey == null -> authorGroups.size
+                else -> visibleBooks.size
+            }
+            if (books.isNotEmpty()) {
+                Text(
+                    text = if (showSeriesList && openSeriesUrl == null || showAuthorList && openAuthorKey == null) {
+                        shownCount.toString()
+                    } else {
+                        pluralStringResource(R.plurals.series_books_count, shownCount, shownCount)
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp)
+                )
             }
             Spacer(modifier = Modifier.weight(1f))
             // Agrupar por series: solo en «Leídos», y solo mientras se esté viendo la
@@ -1561,18 +1644,21 @@ fun ShelfNativeDetailScreen(
                 ) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.shelf_sort_default)) },
+                        trailingIcon = { if (sortMode == ShelfSortMode.DEFAULT) Icon(Icons.Default.Check, contentDescription = null) },
                         onClick = { sortMode = ShelfSortMode.DEFAULT
                             sortMenuExpanded = false
                             onSortModeChanged(shelf.slug, ShelfSortMode.DEFAULT.name) }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.shelf_sort_title_asc)) },
+                        trailingIcon = { if (sortMode == ShelfSortMode.TITLE_ASC) Icon(Icons.Default.Check, contentDescription = null) },
                         onClick = { sortMode = ShelfSortMode.TITLE_ASC
                             sortMenuExpanded = false
                             onSortModeChanged(shelf.slug, ShelfSortMode.TITLE_ASC.name) }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.shelf_sort_title_desc)) },
+                        trailingIcon = { if (sortMode == ShelfSortMode.TITLE_DESC) Icon(Icons.Default.Check, contentDescription = null) },
                         onClick = { sortMode = ShelfSortMode.TITLE_DESC
                             sortMenuExpanded = false
                             onSortModeChanged(shelf.slug, ShelfSortMode.TITLE_DESC.name) }
@@ -1580,12 +1666,14 @@ fun ShelfNativeDetailScreen(
                     if (shelf.slug == "read") {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.shelf_sort_finished_desc)) },
+                            trailingIcon = { if (sortMode == ShelfSortMode.FINISHED_DESC) Icon(Icons.Default.Check, contentDescription = null) },
                             onClick = { sortMode = ShelfSortMode.FINISHED_DESC
                             sortMenuExpanded = false
                             onSortModeChanged(shelf.slug, ShelfSortMode.FINISHED_DESC.name) }
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.shelf_sort_finished_asc)) },
+                            trailingIcon = { if (sortMode == ShelfSortMode.FINISHED_ASC) Icon(Icons.Default.Check, contentDescription = null) },
                             onClick = { sortMode = ShelfSortMode.FINISHED_ASC
                             sortMenuExpanded = false
                             onSortModeChanged(shelf.slug, ShelfSortMode.FINISHED_ASC.name) }
@@ -1594,31 +1682,38 @@ fun ShelfNativeDetailScreen(
                     if (shelf.slug == "read" || shelf.slug == "reading") {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.shelf_sort_rating_desc)) },
+                            trailingIcon = { if (sortMode == ShelfSortMode.RATING_DESC) Icon(Icons.Default.Check, contentDescription = null) },
                             onClick = { sortMode = ShelfSortMode.RATING_DESC
                             sortMenuExpanded = false
                             onSortModeChanged(shelf.slug, ShelfSortMode.RATING_DESC.name) }
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.shelf_sort_rating_asc)) },
+                            trailingIcon = { if (sortMode == ShelfSortMode.RATING_ASC) Icon(Icons.Default.Check, contentDescription = null) },
                             onClick = { sortMode = ShelfSortMode.RATING_ASC
                             sortMenuExpanded = false
                             onSortModeChanged(shelf.slug, ShelfSortMode.RATING_ASC.name) }
                         )
                     }
-                    HorizontalDivider()
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.shelf_resync)) },
-                        onClick = {
-                            enrichment = emptyMap()
-                            resyncTrigger++
-                            onResync()
-                            // «Actualizar datos» repasa todo, así que también las fichas de
-                            // autor: se rehacen solas al abrir un libro.
-                            coroutineScope.launch { dataCache.clearAuthors() }
-                            sortMenuExpanded = false
-                        }
-                    )
                 }
+            }
+            // «Actualizar datos» con su propio botón: no es una forma de ordenar, y escondido
+            // en ese menú no se encontraba.
+            IconButton(
+                onClick = {
+                    enrichment = emptyMap()
+                    resyncTrigger++
+                    onResync()
+                    // «Actualizar datos» repasa todo, así que también las fichas de
+                    // autor: se rehacen solas al abrir un libro.
+                    coroutineScope.launch { dataCache.clearAuthors() }
+                },
+                enabled = !isEnriching
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Refresh,
+                    contentDescription = stringResource(R.string.shelf_resync)
+                )
             }
         }
 
