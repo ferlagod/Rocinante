@@ -30,6 +30,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -92,9 +93,11 @@ fun RocinanteTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Activamos la dinámica de colores de Android 12 para tener el diseño de Google
     dynamicColor: Boolean = true,
+    // Negro puro de fondo en el tema oscuro (pantallas OLED).
+    pureBlack: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
+    val baseScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -102,6 +105,20 @@ fun RocinanteTheme(
         darkTheme -> DarkColorScheme
         else      -> LightColorScheme
     }
+    // El fondo y las superficies a negro, y los contenedores un punto por encima para que
+    // tarjetas y hojas se sigan distinguiendo del fondo.
+    val colorScheme = if (darkTheme && pureBlack) {
+        baseScheme.copy(
+            background = Color.Black,
+            surface = Color.Black,
+            surfaceDim = Color.Black,
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xFF0E0E10),
+            surfaceContainer = Color(0xFF141416),
+            surfaceContainerHigh = Color(0xFF1C1C1F),
+            surfaceContainerHighest = Color(0xFF242428)
+        )
+    } else baseScheme
 
     val view = LocalView.current
     if (!view.isInEditMode) {

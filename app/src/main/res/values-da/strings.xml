@@ -786,4 +786,8 @@ Søgefejl rettet: Rettet fejlen, der forhindrede visning af bogdetaljer efter en
     <string name="progress_current_pages">Du var på side %1$d</string>
     <string name="progress_current_percent">Du var nået %1$d %%</string>
     <string name="progress_quick_desc">Læg %1$s til</string>
+    <string name="settings_dynamic_color">Farver fra baggrundsbilledet</string>
+    <string name="settings_dynamic_color_desc">Brug telefonens farver (Material You) i stedet for Rocinantes egne</string>
+    <string name="settings_pure_black">Helt sort</string>
+    <string name="settings_pure_black_desc">Sort baggrund i mørkt tema, bedre til OLED-skærme og om natten</string>
 </resources>

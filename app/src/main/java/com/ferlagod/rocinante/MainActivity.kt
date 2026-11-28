@@ -106,7 +106,11 @@ class MainActivity : AppCompatActivity() {
                 com.ferlagod.rocinante.data.local.ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
             }
 
-            RocinanteTheme(darkTheme = darkTheme) {
+            RocinanteTheme(
+                darkTheme = darkTheme,
+                dynamicColor = settingsState.dynamicColor,
+                pureBlack = settingsState.pureBlack
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

@@ -789,4 +789,8 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="progress_current_pages">You were on page %1$d</string>
     <string name="progress_current_percent">You were at %1$d%%</string>
     <string name="progress_quick_desc">Add %1$s</string>
+    <string name="settings_dynamic_color">Wallpaper colors</string>
+    <string name="settings_dynamic_color_desc">Use your device colors (Material You) instead of Rocinante\'s own</string>
+    <string name="settings_pure_black">Pure black</string>
+    <string name="settings_pure_black_desc">Black background in dark theme, easier on OLED screens and at night</string>
 </resources>

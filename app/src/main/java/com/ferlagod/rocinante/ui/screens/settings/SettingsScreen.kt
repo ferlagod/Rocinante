@@ -172,6 +172,25 @@ fun SettingsScreen(
                     onThemeSelected = { viewModel.setThemeMode(it) }
                 )
             }
+            // Material You solo existe desde Android 12: antes no hay nada que elegir.
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                item {
+                    SettingsSwitch(
+                        title = stringResource(R.string.settings_dynamic_color),
+                        subtitle = stringResource(R.string.settings_dynamic_color_desc),
+                        checked = settingsState.dynamicColor,
+                        onCheckedChange = { viewModel.setDynamicColor(it) }
+                    )
+                }
+            }
+            item {
+                SettingsSwitch(
+                    title = stringResource(R.string.settings_pure_black),
+                    subtitle = stringResource(R.string.settings_pure_black_desc),
+                    checked = settingsState.pureBlack,
+                    onCheckedChange = { viewModel.setPureBlack(it) }
+                )
+            }
             item {
                 SettingsItem(
                     title = stringResource(R.string.settings_language),

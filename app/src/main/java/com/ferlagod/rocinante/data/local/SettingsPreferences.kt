@@ -95,7 +95,14 @@ data class SettingsData(
      * El modo de vista de cada estantería (lista o cuadrícula de portadas), codificado como
      * «read=GRID,reading=LIST».
      */
-    val shelfDisplayMode: String = ""
+    val shelfDisplayMode: String = "",
+    /**
+     * Colores sacados del fondo de pantalla (Material You, Android 12+). Apagado, la app usa
+     * su propia paleta, que de otro modo en esos móviles no se veía nunca.
+     */
+    val dynamicColor: Boolean = true,
+    /** Negro puro en el tema oscuro: en pantallas OLED gasta menos y se lee mejor de noche. */
+    val pureBlack: Boolean = false
 )
 
 /**
@@ -122,6 +129,8 @@ class SettingsPreferences(private val context: Context) {
         private val KEY_SHELF_SORT_MODE = stringPreferencesKey("shelf_sort_mode")
         private val KEY_SHELF_DISPLAY_MODE = stringPreferencesKey("shelf_display_mode")
         private val KEY_DISMISSED_ANNOUNCEMENTS = stringSetPreferencesKey("dismissed_announcements")
+        private val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        private val KEY_PURE_BLACK = booleanPreferencesKey("pure_black")
     }
 
     /**
@@ -173,7 +182,9 @@ class SettingsPreferences(private val context: Context) {
                 ownShelfLayout,
                 allowCreateShelves,
                 shelfSortMode,
-                shelfDisplayMode
+                shelfDisplayMode,
+                dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: true,
+                pureBlack = prefs[KEY_PURE_BLACK] ?: false
             )
         }
 
@@ -186,6 +197,16 @@ class SettingsPreferences(private val context: Context) {
         context.settingsDataStore.edit { prefs ->
             prefs[KEY_THEME] = mode.name
         }
+    }
+
+    /** Usar (true) o no los colores del fondo de pantalla. */
+    suspend fun setDynamicColor(enabled: Boolean) {
+        context.settingsDataStore.edit { prefs -> prefs[KEY_DYNAMIC_COLOR] = enabled }
+    }
+
+    /** Negro puro (true) en el tema oscuro. */
+    suspend fun setPureBlack(enabled: Boolean) {
+        context.settingsDataStore.edit { prefs -> prefs[KEY_PURE_BLACK] = enabled }
     }
 
     /**

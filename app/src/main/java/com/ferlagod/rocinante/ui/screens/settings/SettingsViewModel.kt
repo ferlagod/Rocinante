@@ -64,6 +64,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setDynamicColor(enabled: Boolean) {
+        viewModelScope.launch { settingsPreferences.setDynamicColor(enabled) }
+    }
+
+    fun setPureBlack(enabled: Boolean) {
+        viewModelScope.launch { settingsPreferences.setPureBlack(enabled) }
+    }
+
     /**
      * Alterna la preferencia para abrir los enlaces fuera de la aplicación mediante el navegador por defecto.
      *
