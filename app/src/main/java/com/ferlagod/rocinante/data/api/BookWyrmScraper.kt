@@ -2357,18 +2357,31 @@ object BookWyrmScraper {
                     }
                 }
 
+                val bookInfo = parseStatusBookInfo(element)
+                // Una nota generada («terminó de leer») no tiene texto propio: lo que salía era
+                // la cabecera repetida, con fecha y privacidad. Con el libro y la acción ya a la
+                // vista, sobra.
+                val shownContent = if (cleanContent.isBlank() && statusType == "Add" &&
+                    bookInfo.title != null && bookInfo.actionPhrase != null
+                ) "" else displayContent
+
                 val item = com.ferlagod.rocinante.data.model.TimelineUiItem(
                     id = statusId,
                     type = statusType,
                     published = publishedDate,
-                    content = displayContent,
+                    content = shownContent,
                     bookCoverUrl = bookCoverUrl,
                     bookUrl = bookUrl,
                     actorName = actorName,
                     actorAvatarUrl = avatarUrl.takeIf { it.isNotEmpty() },
                     objectId = localId ?: statusId,
                     isLikedByMe = isLikedByMe,
-                    isBoostedByMe = isBoostedByMe
+                    isBoostedByMe = isBoostedByMe,
+                    bookTitle = bookInfo.title,
+                    bookAuthor = bookInfo.author,
+                    rating = bookInfo.rating,
+                    contentWarning = bookInfo.contentWarning,
+                    actionLabel = if (statusType == "Add") bookInfo.actionPhrase else null
                 )
                 
                 // Ítem vacío (sin autor y sin texto y sin libro): no aporta nada, se descarta.
@@ -2385,6 +2398,75 @@ object BookWyrmScraper {
         }
 
         return items
+    }
+
+    /** Lo que una tarjeta del feed cuenta del libro, además del texto. */
+    internal data class StatusBookInfo(
+        val title: String?,
+        val author: String?,
+        val rating: Double?,
+        val contentWarning: String?,
+        val actionPhrase: String? = null
+    )
+
+    /**
+     * Libro, autor, nota y aviso de spoiler de un estado del feed.
+     *
+     * BookWyrm los pone en la cabecera («citó *Libro* de *Autor*», «valoró *Libro*: ★★★★»),
+     * dentro del h3 que lleva el enlace al libro; se busca por los enlaces y no por el texto,
+     * que va en el idioma de quien mira. La nota de una reseña va además en su metadato
+     * schema.org, que es lo más fiable. El spoiler es el bloque `show_status_cw_<id>` que la
+     * web esconde detrás de «Mostrar más», con el aviso escrito justo antes.
+     */
+    internal fun parseStatusBookInfo(element: org.jsoup.nodes.Element): StatusBookInfo {
+        val header = element.select("h3").firstOrNull { it.selectFirst("a[href*='/book/']") != null }
+        val title = header?.selectFirst("a[href*='/book/']")?.text()?.trim()?.takeIf { it.isNotEmpty() }
+        val author = header?.select("a[href*='/author/']")
+            ?.map { it.text().trim() }
+            ?.filter { it.isNotEmpty() }
+            ?.distinct()
+            ?.takeIf { it.isNotEmpty() }
+            ?.joinToString(", ")
+
+        val metaRating = element.selectFirst("[itemprop=reviewRating] meta[itemprop=ratingValue]")
+            ?.attr("content")?.replace(',', '.')?.toDoubleOrNull()
+        val headerRating = header?.selectFirst(".stars")?.let { stars ->
+            val full = stars.select(".icon-star-full").size
+            val half = stars.select(".icon-star-half").size
+            (full + half * 0.5).takeIf { it > 0 }
+        }
+        val rating = (metaRating ?: headerRating)?.takeIf { it in 0.5..5.0 }
+
+        val hidden = element.selectFirst("[id^=show_status_cw_]")
+        val contentWarning = hidden?.let {
+            val button = element.selectFirst("[data-controls^=show_status_cw]")
+            val holder = button?.parent()
+            val text = holder?.clone()?.also { clone ->
+                // Si el botón cuelga de un bloque más grande, que no se cuele el propio spoiler.
+                clone.select("button, [data-controls], [id^=show_status_cw_]").remove()
+            }?.text()?.trim().orEmpty()
+            text.take(200)
+        }
+        // Lo que hizo quien publica, tal y como lo escribe la cabecera entre su nombre y el
+        // libro («terminó de leer», «finished reading», «ha iniziato a leggere»). Ya viene en
+        // el idioma de quien mira, así que no hay que adivinarlo a partir de palabras sueltas.
+        val actionPhrase = header?.let { h3 ->
+            val bookLink = h3.selectFirst("a[href*='/book/']") ?: return@let null
+            val sb = StringBuilder()
+            var started = h3.selectFirst("[itemprop=author]") == null
+            for (node in h3.childNodes()) {
+                if (node is org.jsoup.nodes.Element && node.hasAttr("itemprop") && node.attr("itemprop") == "author") {
+                    started = true
+                    continue
+                }
+                if (node == bookLink || (node is org.jsoup.nodes.Element && node.selectFirst("a[href*='/book/']") != null)) break
+                if (started) {
+                    sb.append(if (node is org.jsoup.nodes.TextNode) node.text() else (node as? org.jsoup.nodes.Element)?.text().orEmpty())
+                }
+            }
+            sb.toString().replace(Regex("\\s+"), " ").trim().trimEnd(':').trim().takeIf { it.isNotEmpty() && it.length <= 60 }
+        }
+        return StatusBookInfo(title, author, rating, contentWarning, actionPhrase)
     }
 
     /**

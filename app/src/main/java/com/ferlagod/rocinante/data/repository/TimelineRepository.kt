@@ -447,7 +447,15 @@ class TimelineRepository(
                     bookUrl = bookUrl,
                     actorName = resolvedActorName.ifBlank { context.getString(R.string.activity_unknown_user) },
                     actorAvatarUrl = resolvedActorAvatar,
-                    objectId = currentObjectData?.id ?: activity.id.orEmpty()
+                    objectId = currentObjectData?.id ?: activity.id.orEmpty(),
+                    // Del outbox solo se sabe el título cuando el objeto es el propio libro; en
+                    // reseñas y comentarios llega solo la dirección del libro.
+                    bookTitle = if (isBook || isAddActivity) currentObjectData?.name?.takeIf { it.isNotBlank() } else null,
+                    rating = currentObjectData?.rating?.takeIf { it in 0.5..5.0 },
+                    contentWarning = currentObjectData?.let { obj ->
+                        val warning = obj.summary?.let { HtmlUtils.stripHtml(it).trim() }.orEmpty()
+                        if (obj.sensitive == true || warning.isNotEmpty()) warning.take(200) else null
+                    }
                 )
             }
         }

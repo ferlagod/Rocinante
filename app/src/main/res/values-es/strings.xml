@@ -771,4 +771,8 @@ Corrección en búsquedas: Arreglado el fallo que impedía abrir los detalles de
     <string name="create_book_step_cover">Preparando la portada…</string>
     <string name="create_book_step_confirming">Confirmando con la instancia…</string>
     <string name="create_book_step_shelving">Poniéndolo en la estantería…</string>
+    <string name="activity_spoiler_default">Contiene spoilers</string>
+    <string name="activity_spoiler_show">Mostrar</string>
+    <string name="activity_spoiler_hide">Ocultar spoiler</string>
+    <string name="activity_rating_desc">Valorado con %1$s de 5</string>
 </resources>

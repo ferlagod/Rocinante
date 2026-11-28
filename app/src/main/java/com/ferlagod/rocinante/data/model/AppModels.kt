@@ -64,7 +64,19 @@ data class TimelineUiItem(
     // Indica si el usuario actual ha dado 'Me gusta' a esta actividad desde la web o la app
     val isLikedByMe: Boolean = false,
     // Indica si el usuario actual ha difundido esta actividad desde la web o la app
-    val isBoostedByMe: Boolean = false
+    val isBoostedByMe: Boolean = false,
+    // Título y autor del libro del que habla la actividad. En BookWyrm es lo que da sentido a
+    // una tarjeta («Fulano ha valorado *Libro*»): sin ellos solo quedaba una portada pequeña.
+    // Anulables porque la caché de antes no los tiene y Gson los deja a null.
+    val bookTitle: String? = null,
+    val bookAuthor: String? = null,
+    // Nota de la reseña o valoración (0,5 a 5), o null si la actividad no la lleva.
+    val rating: Double? = null,
+    // Aviso de spoiler. Null si no lo tiene; vacío si lo tiene pero sin texto propio.
+    val contentWarning: String? = null,
+    // Lo que hizo quien publica, tal y como lo escribe la instancia («terminó de leer»). Solo
+    // en las notas que genera BookWyrm, que por su dirección no dicen si se empezó o se acabó.
+    val actionLabel: String? = null
 )
 
 /**

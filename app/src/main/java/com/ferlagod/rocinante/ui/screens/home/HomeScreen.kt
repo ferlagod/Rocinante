@@ -1539,7 +1539,8 @@ private fun ActivityItemCard(
                     )
                     
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        val (actionText, actionIcon) = getActivityContext(item.type)
+                        val (genericText, actionIcon) = getActivityContext(item.type)
+                        val actionText = item.actionLabel ?: genericText
                         Icon(
                             imageVector = actionIcon,
                             contentDescription = null,
@@ -1573,53 +1574,21 @@ private fun ActivityItemCard(
                 !item.content.equals("Sin contenido", ignoreCase = true) &&
                 !item.content.equals("No content", ignoreCase = true)
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                if (hasTextContent) {
+            // El libro primero: portada, título, autor y nota. Es lo que da sentido a la
+            // tarjeta («Fulano ha valorado *Libro*»); antes solo había una portada pequeña.
+            if (!item.bookCoverUrl.isNullOrEmpty() || !item.bookUrl.isNullOrEmpty()) {
+                ActivityBookRow(item = item, onBookClick = onBookClick)
+                if (hasTextContent) Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            if (hasTextContent) {
+                SpoilerGate(warning = item.contentWarning, key = item.listKey) {
                     Text(
                         text = item.content,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 6,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
-                } else if (!item.bookCoverUrl.isNullOrEmpty() || !item.bookUrl.isNullOrEmpty()) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-
-                if (!item.bookCoverUrl.isNullOrEmpty() || !item.bookUrl.isNullOrEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .width(64.dp)
-                            .height(96.dp)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .clickable(enabled = !item.bookUrl.isNullOrEmpty()) {
-                                item.bookUrl?.let { url ->
-                                    onBookClick(url, item.bookCoverUrl)
-                                }
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (!item.bookCoverUrl.isNullOrEmpty()) {
-                            AsyncImage(
-                                model = item.bookCoverUrl,
-                                contentDescription = stringResource(R.string.book_cover_desc),
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                                contentDescription = stringResource(R.string.book_cover_desc),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                modifier = Modifier.size(32.dp)
-                            )
-                        }
-                    }
                 }
             }
 
@@ -1694,6 +1663,139 @@ private fun ActivityItemCard(
                         modifier = Modifier.size(20.dp)
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * El libro de una actividad: portada, título, autor y, si la hay, la nota que le puso quien
+ * publica. Todo junto se toca para abrir la ficha, no solo la portada.
+ */
+@Composable
+internal fun ActivityBookRow(
+    item: TimelineUiItem,
+    onBookClick: (String, String?) -> Unit,
+    coverWidth: androidx.compose.ui.unit.Dp = 56.dp
+) {
+    val bookUrl = item.bookUrl
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(enabled = !bookUrl.isNullOrEmpty()) {
+                bookUrl?.let { onBookClick(it, item.bookCoverUrl) }
+            },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(coverWidth)
+                .aspectRatio(2f / 3f)
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            if (!item.bookCoverUrl.isNullOrEmpty()) {
+                AsyncImage(
+                    model = item.bookCoverUrl,
+                    contentDescription = item.bookTitle ?: stringResource(R.string.book_cover_desc),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                    contentDescription = item.bookTitle ?: stringResource(R.string.book_cover_desc),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            item.bookTitle?.let { title ->
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = com.ferlagod.rocinante.ui.theme.LoraFamily
+                    ),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+            item.bookAuthor?.let { author ->
+                Text(
+                    text = author,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+            item.rating?.let { rating ->
+                Spacer(modifier = Modifier.height(2.dp))
+                com.ferlagod.rocinante.ui.components.RatingStars(rating = rating, starSize = 16.dp)
+            }
+        }
+    }
+}
+
+/**
+ * Tapa el contenido de una actividad con aviso de spoiler hasta que se pide verlo, como hace
+ * la web con «Mostrar más». El aviso es el que puso quien publica, o uno genérico si no
+ * escribió ninguno. Se recuerda por actividad, así que no vuelve a taparse al desplazarse.
+ */
+@Composable
+internal fun SpoilerGate(
+    warning: String?,
+    key: String,
+    content: @Composable () -> Unit
+) {
+    if (warning == null) {
+        content()
+        return
+    }
+    var revealed by androidx.compose.runtime.saveable.rememberSaveable(key) { mutableStateOf(false) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Surface(
+            color = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Warning,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = warning.ifBlank { stringResource(R.string.activity_spoiler_default) },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { revealed = !revealed }) {
+                    Text(
+                        stringResource(
+                            if (revealed) R.string.activity_spoiler_hide else R.string.activity_spoiler_show
+                        )
+                    )
+                }
+            }
+        }
+        androidx.compose.animation.AnimatedVisibility(visible = revealed) {
+            Column {
+                Spacer(modifier = Modifier.height(8.dp))
+                content()
             }
         }
     }
@@ -2891,33 +2993,18 @@ fun ActivityDetailsDialog(
                     }
                 }
                 
-                Text(text = item.type, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                // El tipo traducido, como en la tarjeta: antes salía el de ActivityPub a pelo
+                // («Comment», «Quotation») en cualquier idioma.
+                Text(text = item.actionLabel ?: getActivityContext(item.type).first, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 
                 var isTextExpanded by remember { mutableStateOf(false) }
                 var hasVisualOverflow by remember { mutableStateOf(false) }
 
-                if (!item.bookCoverUrl.isNullOrEmpty()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        coil.compose.AsyncImage(
-                            model = item.bookCoverUrl,
-                            contentDescription = stringResource(R.string.book_cover_desc),
-                            modifier = Modifier
-                                .width(100.dp)
-                                .height(150.dp)
-                                .clip(MaterialTheme.shapes.small)
-                                .clickable {
-                                    item.bookUrl?.let { url ->
-                                        onBookClick(url, item.bookCoverUrl)
-                                    }
-                                },
-                            contentScale = ContentScale.Crop
-                        )
-                    }
+                if (!item.bookCoverUrl.isNullOrEmpty() || !item.bookUrl.isNullOrEmpty()) {
+                    ActivityBookRow(item = item, onBookClick = onBookClick, coverWidth = 72.dp)
                 }
 
+                SpoilerGate(warning = item.contentWarning, key = "detail_${item.listKey}") {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = item.content.ifBlank { stringResource(R.string.text_no_content) },
@@ -2942,7 +3029,8 @@ fun ActivityDetailsDialog(
                         )
                     }
                 }
-                
+                }
+
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
                 Row(

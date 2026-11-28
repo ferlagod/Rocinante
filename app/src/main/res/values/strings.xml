@@ -766,4 +766,8 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="create_book_step_cover">Preparing the cover…</string>
     <string name="create_book_step_confirming">Confirming with the instance…</string>
     <string name="create_book_step_shelving">Adding it to the shelf…</string>
+    <string name="activity_spoiler_default">Contains spoilers</string>
+    <string name="activity_spoiler_show">Show</string>
+    <string name="activity_spoiler_hide">Hide spoiler</string>
+    <string name="activity_rating_desc">Rated %1$s out of 5</string>
 </resources>

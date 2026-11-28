@@ -763,4 +763,8 @@ Søgefejl rettet: Rettet fejlen, der forhindrede visning af bogdetaljer efter en
     <string name="create_book_step_cover">Forbereder omslaget…</string>
     <string name="create_book_step_confirming">Bekræfter med instansen…</string>
     <string name="create_book_step_shelving">Sætter den på hylden…</string>
+    <string name="activity_spoiler_default">Indeholder spoilere</string>
+    <string name="activity_spoiler_show">Vis</string>
+    <string name="activity_spoiler_hide">Skjul spoiler</string>
+    <string name="activity_rating_desc">Bedømt %1$s ud af 5</string>
 </resources>

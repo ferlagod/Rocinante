@@ -150,7 +150,10 @@ data class ActivityPubObject(
     // Adjuntos: BookWyrm puede incluir aquí la portada del libro
     val attachment: List<ActivityPubAttachment>? = null,
     // Portada directa si el objeto es un Libro (Edition, Work, etc)
-    val cover: ActivityPubAttachment? = null
+    val cover: ActivityPubAttachment? = null,
+    // Aviso de contenido (spoiler): ActivityPub lo lleva en «summary» con «sensitive» a true.
+    val summary: String? = null,
+    val sensitive: Boolean? = null
 )
 
 /**
