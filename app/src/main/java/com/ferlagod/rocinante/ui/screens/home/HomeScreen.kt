@@ -63,6 +63,8 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Notifications
 import kotlinx.coroutines.delay
@@ -71,6 +73,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import com.ferlagod.rocinante.ui.screens.notifications.NotificationsTab
 import com.ferlagod.rocinante.ui.screens.notifications.NotificationDetailDialog
 import androidx.compose.material3.*
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -148,6 +151,13 @@ fun HomeScreen(
     // pide volver a la lista de estanterías.
     var backToShelvesKey by remember { mutableStateOf(0) }
 
+    // Sube al pedir desde el feed vacío «buscar gente»: la búsqueda se abre ya en personas.
+    var openUserSearchKey by remember { mutableStateOf(0) }
+
+    // La barra de arriba se esconde al bajar por una lista y vuelve al subir, para dejar más
+    // pantalla al contenido. Al cambiar de pestaña se enseña entera otra vez.
+    val topBarScroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
     val viewModel: HomeViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val followingViewModel: com.ferlagod.rocinante.ui.screens.home.FollowListViewModel = androidx.hilt.navigation.compose.hiltViewModel(key = "follow_list_FOLLOWING")
     val followersViewModel: com.ferlagod.rocinante.ui.screens.home.FollowListViewModel = androidx.hilt.navigation.compose.hiltViewModel(key = "follow_list_FOLLOWERS")
@@ -179,6 +189,8 @@ fun HomeScreen(
     )
 
     LaunchedEffect(uiState.selectedTab) {
+        topBarScroll.state.heightOffset = 0f
+        topBarScroll.state.contentOffset = 0f
         if (pagerState.currentPage != uiState.selectedTab) {
             pagerState.animateScrollToPage(
                 page = uiState.selectedTab,
@@ -246,7 +258,7 @@ fun HomeScreen(
                 },
                 icon = { 
                     if (unreadNotifications > 0) {
-                        BadgedBox(badge = { Badge { Text(unreadNotifications.toString()) } }) {
+                        BadgedBox(badge = { Badge { Text(if (unreadNotifications > 99) "99+" else unreadNotifications.toString()) } }) {
                             Icon(Icons.Default.Notifications, contentDescription = stringResource(R.string.nav_notifications))
                         }
                     } else {
@@ -264,8 +276,10 @@ fun HomeScreen(
         }
     ) {
         Scaffold(
+            modifier = Modifier.nestedScroll(topBarScroll.nestedScrollConnection),
             topBar = {
                 AppTopBar(
+                    scrollBehavior = topBarScroll,
                     title = when (uiState.selectedTab) {
                         0 -> stringResource(R.string.nav_activity)
                         1 -> stringResource(R.string.nav_my_books)
@@ -284,10 +298,12 @@ fun HomeScreen(
                 }
             }
         ) { paddingValues ->
+            // Sin deslizar entre pestañas: se cambian con la barra de abajo. Deslizando, el gesto
+            // chocaba con los carruseles de portadas, con las gráficas y con el de «atrás».
             HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
-            userScrollEnabled = true
+            userScrollEnabled = false
         ) { page ->
             when (page) {
                 0 -> ActivityTab(
@@ -318,7 +334,11 @@ fun HomeScreen(
                     onLoadMore = { viewModel.loadMoreActivities() },
                     onItemClick = { selectedActivity = it },
                     api = api,
-                    onReadingFinished = { viewModel.incrementReadingGoal() }
+                    onReadingFinished = { viewModel.incrementReadingGoal() },
+                    onFindPeople = {
+                        openUserSearchKey++
+                        viewModel.selectTab(2)
+                    }
                 )
 
                 1 -> Box(modifier = Modifier.padding(paddingValues)) {
@@ -346,7 +366,8 @@ fun HomeScreen(
                     api = api,
                     modifier = Modifier.padding(paddingValues),
                     onOpenInShelf = { slug, bookId -> viewModel.openBookInShelf(slug, bookId) },
-                    isActive = uiState.selectedTab == 2
+                    isActive = uiState.selectedTab == 2,
+                    openUserSearchKey = openUserSearchKey
                 )
 
                 3 -> Box(modifier = Modifier.padding(paddingValues)) {
@@ -1257,7 +1278,8 @@ fun ActivityTab(
     onLoadMore: () -> Unit,
     onItemClick: (TimelineUiItem) -> Unit,
     api: com.ferlagod.rocinante.data.api.BookWyrmApi,
-    onReadingFinished: () -> Unit = {}
+    onReadingFinished: () -> Unit = {},
+    onFindPeople: () -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -1292,38 +1314,70 @@ fun ActivityTab(
         )
     }
 
+    // El margen va dentro de la lista y no alrededor: así las tarjetas pasan por debajo del
+    // borde al desplazarse, y el hueco de abajo deja la última fuera del botón de escribir.
+    val listPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp)
     Column(
         modifier = modifier
             .fillMaxSize()
             .wrapContentWidth(Alignment.CenterHorizontally)
             .widthIn(max = 600.dp)
-            .padding(16.dp)
     ) {
         if (isLoading && timeline.isEmpty()) {
             // Skeleton loading: muestra tarjetas de carga animadas en la primera carga
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                contentPadding = listPadding,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(5) {
                     ActivitySkeletonCard()
                 }
             }
-        } else if (timeline.isEmpty() && !isRefreshing) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        } else if (timeline.isEmpty()) {
+            // Vacío: qué hacer para que deje de estarlo. Dentro de una columna que se desplaza
+            // para que tirar hacia abajo siga recargando; sobre una caja quieta no hacía nada.
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize()
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Group,
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(R.string.activity_empty_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = stringResource(R.string.activity_empty_body),
-                        style = MaterialTheme.typography.bodyMedium
+                        text = stringResource(R.string.activity_empty_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Button(onClick = onFindPeople) {
+                        Icon(Icons.Default.PersonSearch, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.activity_empty_find_people))
+                    }
+                    TextButton(onClick = onRefresh) {
+                        Text(stringResource(R.string.activity_empty_retry))
+                    }
                 }
             }
         } else {
@@ -1351,6 +1405,7 @@ fun ActivityTab(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
+                    contentPadding = listPadding,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(
@@ -1594,68 +1649,41 @@ private fun ActivityItemCard(
             // Action Bar
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(
-                    onClick = { onReplyClick() },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                ) {
+                // Solo iconos, con su tamaño táctil completo: con el texto al lado los cuatro
+                // botones llenaban la fila y el de compartir se quedaba en 32 dp. Lo que hace
+                // cada uno lo dice su descripción, y el estado se ve en el color.
+                IconButton(onClick = { onReplyClick() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Reply,
                         contentDescription = stringResource(R.string.activity_reply),
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(22.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.activity_reply), style = MaterialTheme.typography.labelMedium)
                 }
-
-                TextButton(
-                    onClick = { onLikeClick() },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                ) {
+                IconToggleButton(checked = isLiked, onCheckedChange = { onLikeClick() }) {
                     Icon(
                         imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = stringResource(R.string.activity_like),
-                        tint = if (isLiked) MaterialTheme.colorScheme.error else LocalContentColor.current,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.activity_like),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (isLiked) MaterialTheme.colorScheme.error else LocalContentColor.current
+                        tint = if (isLiked) com.ferlagod.rocinante.ui.theme.RocinanteColors.favourite else LocalContentColor.current,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
-
                 if (item.type != "Review") {
-                    TextButton(
-                        onClick = { onBoostClick() },
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                    ) {
+                    IconToggleButton(checked = isBoosted, onCheckedChange = { onBoostClick() }) {
                         Icon(
                             imageVector = Icons.Default.Repeat,
                             contentDescription = stringResource(R.string.activity_boost),
                             tint = if (isBoosted) com.ferlagod.rocinante.ui.theme.RocinanteColors.boost else LocalContentColor.current,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.activity_boost),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (isBoosted) com.ferlagod.rocinante.ui.theme.RocinanteColors.boost else LocalContentColor.current
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                 }
-
-                IconButton(
-                    onClick = { onShareClick() },
-                    modifier = Modifier.size(32.dp)
-                ) {
+                Spacer(modifier = Modifier.weight(1f))
+                IconButton(onClick = { onShareClick() }) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = stringResource(R.string.share_action),
-                        tint = LocalContentColor.current,
                         modifier = Modifier.size(20.dp)
                     )
                 }

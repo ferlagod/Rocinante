@@ -108,7 +108,9 @@ fun SearchScreen(
     onOpenInShelf: (String, String) -> Unit = { _, _ -> },
     // Si esta es la pestaña que se está viendo. El carrusel mantiene compuestas también las de
     // al lado, y solo la visible debe quedarse con el botón de atrás del móvil.
-    isActive: Boolean = true
+    isActive: Boolean = true,
+    // Sube cuando el feed vacío manda a buscar gente: la búsqueda se pone en «usuarios».
+    openUserSearchKey: Int = 0
 ) {
     val resolvedApi = remember(instanceUrl, cookie) {
         api ?: NetworkClient.createAuthenticatedApi(instanceUrl, cookie)
@@ -122,6 +124,9 @@ fun SearchScreen(
     var searchResults by rememberSaveable { mutableStateOf<List<BookSearchResult>>(emptyList()) }
     var userSearchResults by rememberSaveable { mutableStateOf<List<com.ferlagod.rocinante.data.model.SuggestedUser>>(emptyList()) }
     var searchMode by rememberSaveable { mutableStateOf(SearchMode.BOOKS) }
+    LaunchedEffect(openUserSearchKey) {
+        if (openUserSearchKey > 0) searchMode = SearchMode.USERS
+    }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var isSearching by remember { mutableStateOf(false) }
     var isLoadingDetails by remember { mutableStateOf(false) }

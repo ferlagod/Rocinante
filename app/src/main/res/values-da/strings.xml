@@ -770,4 +770,7 @@ Søgefejl rettet: Rettet fejlen, der forhindrede visning af bogdetaljer efter en
     <string name="share_footer">— Delt med appen Rocinante</string>
     <string name="share_action">Del</string>
     <string name="post_error_user_id">din bruger kunne ikke findes på instansen</string>
+    <string name="activity_empty_hint">Følg andre læsere for at se, hvad de læser, bedømmer og anmelder. Du kan også skrive dit første opslag med blyantknappen.</string>
+    <string name="activity_empty_find_people">Find folk at følge</string>
+    <string name="activity_empty_retry">Indlæs igen</string>
 </resources>

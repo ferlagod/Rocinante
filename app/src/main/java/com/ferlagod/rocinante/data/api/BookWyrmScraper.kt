@@ -2361,7 +2361,10 @@ object BookWyrmScraper {
                 // Una nota generada («terminó de leer») no tiene texto propio: lo que salía era
                 // la cabecera repetida, con fecha y privacidad. Con el libro y la acción ya a la
                 // vista, sobra.
-                val shownContent = if (cleanContent.isBlank() && statusType == "Add" &&
+                // Lo mismo una valoración sin reseña («valoró *Libro*: ★★★»): las estrellas ya
+                // están en la tarjeta.
+                val isRatingOnly = statusId.contains("/reviewrating/")
+                val shownContent = if (cleanContent.isBlank() && (statusType == "Add" || isRatingOnly) &&
                     bookInfo.title != null && bookInfo.actionPhrase != null
                 ) "" else displayContent
 
@@ -2381,7 +2384,7 @@ object BookWyrmScraper {
                     bookAuthor = bookInfo.author,
                     rating = bookInfo.rating,
                     contentWarning = bookInfo.contentWarning,
-                    actionLabel = if (statusType == "Add") bookInfo.actionPhrase else null
+                    actionLabel = if (statusType == "Add" || isRatingOnly) bookInfo.actionPhrase else null
                 )
                 
                 // Ítem vacío (sin autor y sin texto y sin libro): no aporta nada, se descarta.

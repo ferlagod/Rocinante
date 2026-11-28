@@ -773,4 +773,7 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="share_footer">— Shared with the Rocinante app</string>
     <string name="share_action">Share</string>
     <string name="post_error_user_id">your user couldn\'t be identified on the instance</string>
+    <string name="activity_empty_hint">Follow other readers to see here what they read, rate and review. You can also write your first post with the pencil button.</string>
+    <string name="activity_empty_find_people">Find people to follow</string>
+    <string name="activity_empty_retry">Reload</string>
 </resources>
