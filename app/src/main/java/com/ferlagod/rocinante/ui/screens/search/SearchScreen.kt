@@ -40,7 +40,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PauseCircleOutline
 import androidx.compose.material.icons.filled.Close
@@ -491,11 +491,32 @@ fun SearchScreen(
         // los errores de red, en cambio, se siguen mostrando.
         val isEmptyBooksError = errorMessage == context.getString(R.string.search_books_empty)
         if (errorMessage != null && !(isEmptyBooksError && localHits.isNotEmpty())) {
-            Text(text = errorMessage ?: "", color = MaterialTheme.colorScheme.error)
+            // No encontrar nada no es un error: se dice en el color normal, con un icono, y
+            // lo que se ofrece es añadir el libro. El rojo queda para los fallos de verdad.
+            if (isEmptyBooksError) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    androidx.compose.material3.Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Default.SearchOff,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = errorMessage ?: "",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                Text(text = errorMessage ?: "", color = MaterialTheme.colorScheme.error)
+            }
             Spacer(modifier = Modifier.height(8.dp))
 
             if (isEmptyBooksError) {
-                OutlinedButton(
+                Button(
                     onClick = {
                         val cleanQuery = searchQuery.trim()
                         // Mismo criterio que el resto de la app: también los ISBN-10 acabados en X.
@@ -1348,9 +1369,11 @@ private fun SearchToolsFab(
                 }
             }
         }
+        // Un más y no una llave inglesa: lo que hay detrás es sobre todo añadir libros (a mano,
+        // escaneando o explorando catálogos), y la llave no decía nada de eso.
         FloatingActionButton(onClick = { onExpandedChange(!expanded) }) {
             Icon(
-                imageVector = if (expanded) Icons.Default.Close else Icons.Default.Build,
+                imageVector = if (expanded) Icons.Default.Close else Icons.Default.Add,
                 contentDescription = stringResource(
                     if (expanded) R.string.search_tools_close else R.string.search_tools_desc
                 )
