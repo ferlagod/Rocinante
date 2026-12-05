@@ -65,6 +65,7 @@ import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PauseCircleOutline
 import androidx.compose.material.icons.filled.People
@@ -274,18 +275,19 @@ private const val READING_PROGRESS_TTL_MS = 60L * 60 * 1000
 private const val READING_PROGRESS_CONCURRENCY = 3
 
 private enum class ShelfSortMode {
-    DEFAULT, TITLE_ASC, TITLE_DESC, FINISHED_DESC, FINISHED_ASC, RATING_DESC, RATING_ASC;
+    DEFAULT, TITLE_ASC, TITLE_DESC, FINISHED_DESC, FINISHED_ASC, STARTED_DESC, STARTED_ASC,
+    RATING_DESC, RATING_ASC;
 
     /**
      * ¿Tiene sentido esta ordenación en esta estantería?
      *
-     * Por fecha de fin solo en «leídos», y por nota en «leídos» y «leyendo»: en las demás el
+     * Por fecha de fin o de inicio solo en «leídos», y por nota en «leídos» y «leyendo»: en las demás el
      * dato no existe y la lista saldría en un orden que no significa nada. Importa porque la
      * ordenación se recuerda entre estanterías: quien ordena «leídos» por fecha y abre «por
      * leer» debe encontrarla en su orden de siempre, no en uno vacío.
      */
     fun appliesTo(slug: String): Boolean = when (this) {
-        FINISHED_DESC, FINISHED_ASC -> slug == "read"
+        FINISHED_DESC, FINISHED_ASC, STARTED_DESC, STARTED_ASC -> slug == "read"
         RATING_DESC, RATING_ASC -> slug == "read" || slug == "reading"
         else -> true
     }
@@ -844,6 +846,7 @@ fun ShelfNativeDetailScreen(
         }
     }
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    var yearMenuExpanded by remember { mutableStateOf(false) }
     // Collator con nivel PRIMARY: ignora mayúsculas/acentos pero respeta el orden
     // alfabético del idioma (p. ej. æ/ø/å en danés se colocan correctamente).
     val collator = remember {
@@ -1124,6 +1127,8 @@ fun ShelfNativeDetailScreen(
                     collator.compare(a.sortTitle ?: a.title ?: "", b.sortTitle ?: b.title ?: "")
                 }
                 fun finishedOf(b: ShelfBookItem) = b.id?.let { enrichment[it]?.finished }
+                fun startedOf(b: ShelfBookItem) = com.ferlagod.rocinante.utils.ShelfFiltering
+                    .latestStarted(b.id?.let { enrichment[it] })
                 fun ratingOf(b: ShelfBookItem) = b.id?.let { enrichment[it]?.rating }
                 when (mode) {
                     ShelfSortMode.DEFAULT -> list
@@ -1131,6 +1136,8 @@ fun ShelfNativeDetailScreen(
                     ShelfSortMode.TITLE_DESC -> list.sortedWith(byTitle).reversed()
                     ShelfSortMode.FINISHED_DESC -> list.sortedWith(nullsLastComparator(true) { finishedOf(it) })
                     ShelfSortMode.FINISHED_ASC -> list.sortedWith(nullsLastComparator(false) { finishedOf(it) })
+                    ShelfSortMode.STARTED_DESC -> list.sortedWith(nullsLastComparator(true) { startedOf(it) })
+                    ShelfSortMode.STARTED_ASC -> list.sortedWith(nullsLastComparator(false) { startedOf(it) })
                     ShelfSortMode.RATING_DESC -> list.sortedWith(nullsLastComparator(true) { ratingOf(it) })
                     ShelfSortMode.RATING_ASC -> list.sortedWith(nullsLastComparator(false) { ratingOf(it) })
                 }
@@ -1626,6 +1633,55 @@ fun ShelfNativeDetailScreen(
                     )
                 }
             }
+            // Recorte por año de lectura, en «Leídos» y con la estantería entera a la vista. El
+            // año sale de la fecha de fin que guarda BookWyrm, no de cuándo se archivó el libro.
+            // Es el mismo recorte que abre la gráfica por años del perfil.
+            if (shelf.slug == "read" && !showSeriesList && !showAuthorList &&
+                (activeFilter == null || activeFilter is com.ferlagod.rocinante.utils.ShelfFilter.Year)
+            ) {
+                val finishedYears = remember(books, enrichment) {
+                    com.ferlagod.rocinante.utils.ShelfFiltering.availableFinishedYears(books, enrichment)
+                }
+                if (finishedYears.isNotEmpty()) {
+                    Box {
+                        IconButton(onClick = { yearMenuExpanded = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.FilterList,
+                                contentDescription = stringResource(R.string.shelf_filter_year),
+                                tint = if (activeFilter != null) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    LocalContentColor.current
+                                }
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = yearMenuExpanded,
+                            onDismissRequest = { yearMenuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.shelf_filter_all_years)) },
+                                trailingIcon = { if (activeFilter == null) Icon(Icons.Default.Check, contentDescription = null) },
+                                onClick = {
+                                    activeFilter = null
+                                    yearMenuExpanded = false
+                                }
+                            )
+                            finishedYears.forEach { year ->
+                                val selected = (activeFilter as? com.ferlagod.rocinante.utils.ShelfFilter.Year)?.year == year
+                                DropdownMenuItem(
+                                    text = { Text(year.toString()) },
+                                    trailingIcon = { if (selected) Icon(Icons.Default.Check, contentDescription = null) },
+                                    onClick = {
+                                        activeFilter = com.ferlagod.rocinante.utils.ShelfFilter.Year(year)
+                                        yearMenuExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             Box {
                 // En la lista de autores no hay nada que ordenar; dentro de un autor sí, y es la
                 // misma ordenación de la estantería. Dentro de una serie no, porque allí el
@@ -1677,6 +1733,20 @@ fun ShelfNativeDetailScreen(
                             onClick = { sortMode = ShelfSortMode.FINISHED_ASC
                             sortMenuExpanded = false
                             onSortModeChanged(shelf.slug, ShelfSortMode.FINISHED_ASC.name) }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.shelf_sort_started_desc)) },
+                            trailingIcon = { if (sortMode == ShelfSortMode.STARTED_DESC) Icon(Icons.Default.Check, contentDescription = null) },
+                            onClick = { sortMode = ShelfSortMode.STARTED_DESC
+                            sortMenuExpanded = false
+                            onSortModeChanged(shelf.slug, ShelfSortMode.STARTED_DESC.name) }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.shelf_sort_started_asc)) },
+                            trailingIcon = { if (sortMode == ShelfSortMode.STARTED_ASC) Icon(Icons.Default.Check, contentDescription = null) },
+                            onClick = { sortMode = ShelfSortMode.STARTED_ASC
+                            sortMenuExpanded = false
+                            onSortModeChanged(shelf.slug, ShelfSortMode.STARTED_ASC.name) }
                         )
                     }
                     if (shelf.slug == "read" || shelf.slug == "reading") {

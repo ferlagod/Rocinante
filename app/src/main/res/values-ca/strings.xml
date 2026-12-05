@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Títol Z–A</string>
     <string name="shelf_sort_finished_desc">Acabat (recents)</string>
     <string name="shelf_sort_finished_asc">Acabat (antics)</string>
+    <string name="shelf_sort_started_desc">Començat (recents)</string>
+    <string name="shelf_sort_started_asc">Començat (antics)</string>
+    <string name="shelf_filter_year">Filtra per any de lectura</string>
+    <string name="shelf_filter_all_years">Tots els anys</string>
     <string name="shelf_sort_rating_desc">Valoració (alta–baixa)</string>
     <string name="shelf_sort_rating_asc">Valoració (baixa–alta)</string>
     <string name="shelf_resync">Actualitza les dades</string>

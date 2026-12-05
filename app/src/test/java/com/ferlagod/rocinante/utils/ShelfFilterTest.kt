@@ -155,4 +155,40 @@ class ShelfFilterTest {
             ShelfFiltering.matches(book("a"), enrichment["a"], ShelfFilter.Year(2025))
         )
     }
+
+    @Test
+    fun `los anos ofrecidos salen de las fechas de lectura, del mas reciente al mas antiguo`() {
+        val enrichment = mapOf(
+            "a" to BookEnrichment(bookId = "a", finished = "2003-06-01"),
+            "b" to BookEnrichment(
+                bookId = "b",
+                readthroughs = listOf(
+                    ReadthroughDates(id = "1", finished = "2019-01-01"),
+                    ReadthroughDates(id = "2", finished = "2026-02-02")
+                )
+            ),
+            "c" to BookEnrichment(bookId = "c", finished = "2026-11-30"),
+            "d" to BookEnrichment(bookId = "d", finished = "0200-01-01")
+        )
+        val years = ShelfFiltering.availableFinishedYears(
+            listOf(book("a"), book("b"), book("c"), book("d"), book("sin-datos")),
+            enrichment
+        )
+        assertEquals(listOf(2026, 2019, 2003), years)
+    }
+
+    @Test
+    fun `la fecha de inicio para ordenar es la de la ultima lectura`() {
+        val data = BookEnrichment(
+            bookId = "a",
+            started = "2010-01-01",
+            readthroughs = listOf(
+                ReadthroughDates(id = "1", started = "2010-01-01", finished = "2010-02-01"),
+                ReadthroughDates(id = "2", started = "2025-05-05", finished = null)
+            )
+        )
+        assertEquals("2025-05-05", ShelfFiltering.latestStarted(data))
+        assertEquals("2012-03-03", ShelfFiltering.latestStarted(BookEnrichment(bookId = "b", started = "2012-03-03")))
+        assertEquals(null, ShelfFiltering.latestStarted(null))
+    }
 }

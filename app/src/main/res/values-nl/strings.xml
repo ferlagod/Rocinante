@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Titel Z–A</string>
     <string name="shelf_sort_finished_desc">Uitgelezen (nieuwste)</string>
     <string name="shelf_sort_finished_asc">Uitgelezen (oudste)</string>
+    <string name="shelf_sort_started_desc">Begonnen (nieuwste)</string>
+    <string name="shelf_sort_started_asc">Begonnen (oudste)</string>
+    <string name="shelf_filter_year">Filteren op leesjaar</string>
+    <string name="shelf_filter_all_years">Alle jaren</string>
     <string name="shelf_sort_rating_desc">Beoordeling (hoog–laag)</string>
     <string name="shelf_sort_rating_asc">Beoordeling (laag–hoog)</string>
     <string name="shelf_resync">Gegevens vernieuwen</string>

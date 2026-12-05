@@ -81,6 +81,33 @@ object ShelfFiltering {
     }
 
     /**
+     * Los años en que se terminó algún libro de la estantería, del más reciente al más antiguo,
+     * para ofrecerlos como recorte. Salen de las fechas de lectura que guarda BookWyrm, no de
+     * cuándo se archivó el libro: quien cataloga hoy algo que leyó en 2003 lo encuentra en 2003.
+     * Solo se ofrecen años con libros, para que ninguno lleve a una lista vacía.
+     */
+    fun availableFinishedYears(
+        books: List<ShelfBookItem>,
+        enrichment: Map<String, BookEnrichment>
+    ): List<Int> = books
+        .flatMap { book -> finishedYears(book.id?.let { enrichment[it] }) }
+        .filter { it in 1000..2999 }
+        .distinct()
+        .sortedDescending()
+
+    /**
+     * La fecha de inicio con la que se ordena un libro: la de su última lectura, para que una
+     * relectura empezada este año no se quede atrás por la primera vez que se leyó. Sin
+     * lecturas sueltas, la fecha de inicio resumida.
+     */
+    fun latestStarted(enrichment: BookEnrichment?): String? {
+        val fromReadthroughs = enrichment?.readthroughs.orEmpty()
+            .mapNotNull { it.started?.takeIf { s -> s.isNotBlank() } }
+            .maxOrNull()
+        return fromReadthroughs ?: enrichment?.started?.takeIf { it.isNotBlank() }
+    }
+
+    /**
      * ¿Entra este libro en el recorte?
      *
      * @param book libro de la estantería.

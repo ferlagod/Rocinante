@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Titel Ö–A</string>
     <string name="shelf_sort_finished_desc">Läst (senaste)</string>
     <string name="shelf_sort_finished_asc">Läst (äldsta)</string>
+    <string name="shelf_sort_started_desc">Påbörjad (nyaste)</string>
+    <string name="shelf_sort_started_asc">Påbörjad (äldsta)</string>
+    <string name="shelf_filter_year">Filtrera efter läsår</string>
+    <string name="shelf_filter_all_years">Alla år</string>
     <string name="shelf_sort_rating_desc">Betyg (högt–lågt)</string>
     <string name="shelf_sort_rating_asc">Betyg (lågt–högt)</string>
     <string name="shelf_resync">Uppdatera data</string>

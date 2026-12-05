@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Назва Я–А</string>
     <string name="shelf_sort_finished_desc">Прочитано (найновіші)</string>
     <string name="shelf_sort_finished_asc">Прочитано (найстаріші)</string>
+    <string name="shelf_sort_started_desc">Розпочато (новіші)</string>
+    <string name="shelf_sort_started_asc">Розпочато (старіші)</string>
+    <string name="shelf_filter_year">Фільтр за роком прочитання</string>
+    <string name="shelf_filter_all_years">Усі роки</string>
     <string name="shelf_sort_rating_desc">Оцінка (від вищої)</string>
     <string name="shelf_sort_rating_asc">Оцінка (від нижчої)</string>
     <string name="shelf_resync">Оновити дані</string>

@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Τίτλος Ω–Α</string>
     <string name="shelf_sort_finished_desc">Ολοκληρώθηκε (πρόσφατα)</string>
     <string name="shelf_sort_finished_asc">Ολοκληρώθηκε (παλαιότερα)</string>
+    <string name="shelf_sort_started_desc">Έναρξη (νεότερα)</string>
+    <string name="shelf_sort_started_asc">Έναρξη (παλαιότερα)</string>
+    <string name="shelf_filter_year">Φιλτράρισμα ανά έτος ανάγνωσης</string>
+    <string name="shelf_filter_all_years">Όλα τα έτη</string>
     <string name="shelf_sort_rating_desc">Βαθμολογία (υψηλή)</string>
     <string name="shelf_sort_rating_asc">Βαθμολογία (χαμηλή)</string>
     <string name="shelf_resync">Ανανέωση δεδομένων</string>

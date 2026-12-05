@@ -46,6 +46,10 @@
     <string name="shelf_sort_title_desc">Nimi Ö–A</string>
     <string name="shelf_sort_finished_desc">Luettu (uusimmat)</string>
     <string name="shelf_sort_finished_asc">Luettu (vanhimmat)</string>
+    <string name="shelf_sort_started_desc">Aloitettu (uusimmat)</string>
+    <string name="shelf_sort_started_asc">Aloitettu (vanhimmat)</string>
+    <string name="shelf_filter_year">Suodata lukuvuoden mukaan</string>
+    <string name="shelf_filter_all_years">Kaikki vuodet</string>
     <string name="shelf_sort_rating_desc">Arvio (korkein)</string>
     <string name="shelf_sort_rating_asc">Arvio (matalin)</string>
     <string name="shelf_resync">Päivitä tiedot</string>

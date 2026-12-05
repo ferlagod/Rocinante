@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Titel Z–A</string>
     <string name="shelf_sort_finished_desc">Gelesen (neueste)</string>
     <string name="shelf_sort_finished_asc">Gelesen (älteste)</string>
+    <string name="shelf_sort_started_desc">Begonnen (neueste)</string>
+    <string name="shelf_sort_started_asc">Begonnen (älteste)</string>
+    <string name="shelf_filter_year">Nach Lesejahr filtern</string>
+    <string name="shelf_filter_all_years">Alle Jahre</string>
     <string name="shelf_sort_rating_desc">Bewertung (hoch–niedrig)</string>
     <string name="shelf_sort_rating_asc">Bewertung (niedrig–hoch)</string>
     <string name="shelf_resync">Daten aktualisieren</string>

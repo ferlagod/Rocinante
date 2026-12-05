@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Titolo Z–A</string>
     <string name="shelf_sort_finished_desc">Finito (recenti)</string>
     <string name="shelf_sort_finished_asc">Finito (meno recenti)</string>
+    <string name="shelf_sort_started_desc">Iniziato (recenti)</string>
+    <string name="shelf_sort_started_asc">Iniziato (meno recenti)</string>
+    <string name="shelf_filter_year">Filtra per anno di lettura</string>
+    <string name="shelf_filter_all_years">Tutti gli anni</string>
     <string name="shelf_sort_rating_desc">Valutazione (alta–bassa)</string>
     <string name="shelf_sort_rating_asc">Valutazione (bassa–alta)</string>
     <string name="shelf_resync">Aggiorna i dati</string>

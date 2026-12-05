@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Titlu Z–A</string>
     <string name="shelf_sort_finished_desc">Terminat (recente)</string>
     <string name="shelf_sort_finished_asc">Terminat (vechi)</string>
+    <string name="shelf_sort_started_desc">Început (cele mai noi)</string>
+    <string name="shelf_sort_started_asc">Început (cele mai vechi)</string>
+    <string name="shelf_filter_year">Filtrează după anul lecturii</string>
+    <string name="shelf_filter_all_years">Toți anii</string>
     <string name="shelf_sort_rating_desc">Evaluare (mare–mică)</string>
     <string name="shelf_sort_rating_asc">Evaluare (mică–mare)</string>
     <string name="shelf_resync">Actualizează datele</string>

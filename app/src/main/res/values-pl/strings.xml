@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Tytuł Z–A</string>
     <string name="shelf_sort_finished_desc">Przeczytane (najnowsze)</string>
     <string name="shelf_sort_finished_asc">Przeczytane (najstarsze)</string>
+    <string name="shelf_sort_started_desc">Rozpoczęte (najnowsze)</string>
+    <string name="shelf_sort_started_asc">Rozpoczęte (najstarsze)</string>
+    <string name="shelf_filter_year">Filtruj według roku przeczytania</string>
+    <string name="shelf_filter_all_years">Wszystkie lata</string>
     <string name="shelf_sort_rating_desc">Ocena (od najwyższej)</string>
     <string name="shelf_sort_rating_asc">Ocena (od najniższej)</string>
     <string name="shelf_resync">Odśwież dane</string>

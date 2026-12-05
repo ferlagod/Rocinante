@@ -32,6 +32,10 @@
     <string name="shelf_sort_title_desc">Název Z–A</string>
     <string name="shelf_sort_finished_desc">Dočteno (nejnovější)</string>
     <string name="shelf_sort_finished_asc">Dočteno (nejstarší)</string>
+    <string name="shelf_sort_started_desc">Zahájeno (nejnovější)</string>
+    <string name="shelf_sort_started_asc">Zahájeno (nejstarší)</string>
+    <string name="shelf_filter_year">Filtrovat podle roku přečtení</string>
+    <string name="shelf_filter_all_years">Všechny roky</string>
     <string name="shelf_sort_rating_desc">Hodnocení (nejvyšší)</string>
     <string name="shelf_sort_rating_asc">Hodnocení (nejnižší)</string>
     <string name="shelf_resync">Obnovit data</string>

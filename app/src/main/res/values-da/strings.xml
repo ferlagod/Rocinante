@@ -50,6 +50,10 @@
     <string name="shelf_sort_title_desc">Titel Å–A</string>
     <string name="shelf_sort_finished_desc">Færdiglæst (nyeste)</string>
     <string name="shelf_sort_finished_asc">Færdiglæst (ældste)</string>
+    <string name="shelf_sort_started_desc">Startet (nyeste)</string>
+    <string name="shelf_sort_started_asc">Startet (ældste)</string>
+    <string name="shelf_filter_year">Filtrer efter læseår</string>
+    <string name="shelf_filter_all_years">Alle år</string>
     <string name="shelf_sort_rating_desc">Vurdering (høj–lav)</string>
     <string name="shelf_sort_rating_asc">Vurdering (lav–høj)</string>
     <string name="shelf_resync">Opdatér data</string>
