@@ -1,150 +1,790 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Política de Privacidad - Rocinante</title>
-    <style>
-        :root {
-            --bg-color: #f9fafb;
-            --text-color: #1f2937;
-            --heading-color: #111827;
-            --primary-color: #4f46e5;
-            --container-bg: #ffffff;
-            --border-color: #e5e7eb;
-        }
+  <script>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rocinante · Cliente libre de BookWyrm para Android</title>
+  <meta name="description" content="Rocinante es una app nativa, libre y sin rastreadores para llevar tu biblioteca de BookWyrm en el bolsillo: estanterías, progreso de lectura, estadísticas y el feed federado.">
+  <meta name="theme-color" content="#5f1a2b">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-color: #111827;
-                --text-color: #d1d5db;
-                --heading-color: #f9fafb;
-                --primary-color: #6366f1;
-                --container-bg: #1f2937;
-                --border-color: #374151;
-            }
-        }
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rocinante · Cliente libre de BookWyrm para Android">
+  <meta property="og:description" content="Tu biblioteca de BookWyrm en el bolsillo. Libre, nativa y sin rastreadores.">
+  <meta property="og:image" content="https://ferlagod.github.io/Rocinante/assets/img/og-image.jpg">
+  <meta property="og:url" content="https://ferlagod.github.io/Rocinante/">
+  <meta name="twitter:card" content="summary_large_image">
 
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            margin: 0;
-            padding: 2rem 1rem;
-            transition: background-color 0.3s, color 0.3s;
-        }
+  <style>
+    :root {
+      --wine: #5f1a2b;
+      --wine-deep: #3d0f1b;
+      --wine-soft: #8a3346;
+      --sand: #c9a27a;
+      --sand-soft: #e8d6bf;
+      --paper: #fbf7f0;
+      --paper-2: #f4ece0;
+      --ink: #2a1a1d;
+      --ink-soft: #6b5a5c;
+      --line: rgba(95, 26, 43, .14);
+      --card: #fffdf9;
+      --shadow: 0 30px 60px -25px rgba(61, 15, 27, .45);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --radius: 22px;
+      --max: 1160px;
+    }
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background-color: var(--container-bg);
-            padding: 2.5rem;
-            border-radius: 1rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            border: 1px solid var(--border-color);
-        }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #160d0f;
+        --paper-2: #1f1316;
+        --ink: #f3e9e0;
+        --ink-soft: #bba8a5;
+        --line: rgba(232, 214, 191, .13);
+        --card: #23161a;
+        --wine-soft: #d98a9b;
+        --shadow: 0 30px 60px -25px rgba(0, 0, 0, .8);
+      }
+    }
 
-        h1 {
-            color: var(--heading-color);
-            font-size: 2.25rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            line-height: 1.2;
-        }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    .wrap { width: min(var(--max), 100% - 2.5rem); margin-inline: auto; }
 
-        h2 {
-            color: var(--heading-color);
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-top: 2rem;
-            margin-bottom: 1rem;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 0.5rem;
-        }
+    /* Grano de papel muy sutil */
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 100;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
 
-        p, ul, li {
-            margin-bottom: 1rem;
-            font-size: 1.05rem;
-        }
+    /* ── Navegación ── */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: saturate(1.4) blur(14px);
+      -webkit-backdrop-filter: saturate(1.4) blur(14px);
+      background: color-mix(in srgb, var(--paper) 78%, transparent);
+      border-bottom: 1px solid transparent;
+      transition: border-color .3s, box-shadow .3s;
+    }
+    .nav.scrolled { border-color: var(--line); box-shadow: 0 8px 30px -20px rgba(61,15,27,.35); }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font-family: var(--serif); font-size: 1.35rem; font-weight: 600; color: var(--wine); }
+    @media (prefers-color-scheme: dark) { .brand { color: var(--sand-soft); } }
+    .brand img { width: 38px; height: 38px; }
+    .nav-links { display: flex; align-items: center; gap: 1.8rem; font-size: .95rem; }
+    .nav-links a { text-decoration: none; color: var(--ink-soft); transition: color .2s; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .7rem 1.25rem; border-radius: 999px;
+      background: var(--wine); color: #fff !important; text-decoration: none; font-weight: 600; font-size: .95rem;
+      box-shadow: 0 10px 25px -12px var(--wine);
+      transition: transform .2s, background .2s;
+    }
+    .btn:hover { transform: translateY(-2px); background: var(--wine-deep); }
+    .btn.ghost { background: transparent; color: var(--ink) !important; box-shadow: inset 0 0 0 1.5px var(--line); }
+    .btn.ghost:hover { background: var(--paper-2); }
+    @media (max-width: 760px) { .nav-links a:not(.btn) { display: none; } }
 
-        .date {
-            color: var(--primary-color);
-            font-weight: 500;
-            margin-bottom: 2rem;
-            display: inline-block;
-        }
+    /* ── Hero ── */
+    .hero { position: relative; padding: 4.5rem 0 6rem; overflow: hidden; }
+    .hero::after {
+      content: ""; position: absolute; z-index: -1;
+      width: 900px; height: 900px; right: -260px; top: -200px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--sand) 45%, transparent), transparent 62%);
+      filter: blur(10px);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: .55rem;
+      padding: .4rem .9rem; border-radius: 999px;
+      font-size: .85rem; font-weight: 600; letter-spacing: .02em;
+      color: var(--wine); background: color-mix(in srgb, var(--sand) 22%, transparent);
+      border: 1px solid color-mix(in srgb, var(--sand) 45%, transparent);
+    }
+    @media (prefers-color-scheme: dark) { .eyebrow { color: var(--sand-soft); } }
+    .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #3fa55b; box-shadow: 0 0 0 4px rgba(63,165,91,.18); }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.08; letter-spacing: -.015em; margin: 0; }
+    h1 { font-size: clamp(2.7rem, 6vw, 4.6rem); margin: 1.3rem 0 1.2rem; }
+    h1 em, h2 em { font-style: italic; color: var(--wine); }
+    @media (prefers-color-scheme: dark) { h1 em, h2 em { color: var(--sand); } }
+    .lead { font-size: clamp(1.08rem, 1.6vw, 1.25rem); color: var(--ink-soft); max-width: 34rem; margin: 0 0 2rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+    .badges a { display: block; border-radius: 12px; transition: transform .2s, box-shadow .2s; }
+    .badges a:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -14px rgba(0,0,0,.6); }
+    .badges img { height: 52px; width: auto; }
+    .trust { display: flex; flex-wrap: wrap; gap: 1.4rem; margin-top: 2.2rem; color: var(--ink-soft); font-size: .92rem; }
+    .trust span { display: inline-flex; align-items: center; gap: .45rem; }
+    .trust svg { width: 18px; height: 18px; color: var(--wine-soft); }
 
-        a {
-            color: var(--primary-color);
-            text-decoration: none;
-            font-weight: 500;
-            transition: opacity 0.2s;
-        }
+    /* Teléfonos */
+    .phone {
+      position: relative;
+      border-radius: 38px; padding: 9px;
+      background: linear-gradient(145deg, #2c2224, #0d0a0b);
+      box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(255,255,255,.08);
+      aspect-ratio: 542 / 1146;
+    }
+    .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 30px; }
+    .phone::before {
+      content: ""; position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+      width: 9px; height: 9px; border-radius: 50%; background: #111; z-index: 2;
+      box-shadow: inset 0 0 0 2px #222;
+    }
+    .hero-phones { position: relative; height: 600px; }
+    .hero-phones .phone { position: absolute; width: 255px; top: 50%; left: 50%; }
+    .hero-phones .p1 { transform: translate(-118%, -46%) rotate(-9deg); z-index: 1; }
+    .hero-phones .p2 { transform: translate(-50%, -54%); z-index: 3; width: 275px; }
+    .hero-phones .p3 { transform: translate(18%, -46%) rotate(9deg); z-index: 2; }
+    .hero-phones .phone { animation: float 7s ease-in-out infinite; }
+    .hero-phones .p1 { animation-delay: -2s; }
+    .hero-phones .p3 { animation-delay: -4s; }
+    @keyframes float { 50% { margin-top: -12px; } }
+    .ring {
+      position: absolute; inset: 50% auto auto 50%;
+      width: 540px; height: 540px; transform: translate(-50%, -50%);
+      border-radius: 50%; border: 2px solid color-mix(in srgb, var(--sand) 70%, transparent);
+      border-right-color: transparent; border-bottom-color: transparent;
+      rotate: -20deg;
+    }
 
-        a:hover {
-            opacity: 0.8;
-            text-decoration: underline;
-        }
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .lead { margin-inline: auto; }
+      .badges, .trust { justify-content: center; }
+      .hero-phones { height: 470px; margin-top: 1rem; }
+      .hero-phones .phone { width: 190px; }
+      .hero-phones .p2 { width: 210px; }
+      .ring { width: 420px; height: 420px; }
+    }
+    @media (max-width: 480px) {
+      .hero-phones { height: 400px; }
+      .hero-phones .phone { width: 150px; }
+      .hero-phones .p2 { width: 175px; }
+      .ring { width: 330px; height: 330px; }
+    }
 
-        ul {
-            padding-left: 1.5rem;
-        }
-        
-        li {
-            margin-bottom: 0.75rem;
-        }
-        
-        strong {
-            color: var(--heading-color);
-        }
-    </style>
-    <!-- Import Google Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    /* ── Cinta ── */
+    .ribbon { background: var(--wine); color: var(--sand-soft); overflow: hidden; padding: 1rem 0; }
+    .ribbon-track { display: flex; gap: 3rem; width: max-content; animation: marquee 40s linear infinite; font-family: var(--serif); font-size: 1.15rem; font-style: italic; white-space: nowrap; }
+    .ribbon-track span::after { content: "✦"; margin-left: 3rem; color: var(--sand); font-style: normal; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* ── Secciones ── */
+    section { padding: 6.5rem 0; }
+    .section-head { max-width: 44rem; margin: 0 auto 3.5rem; text-align: center; }
+    .kicker { font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sand); margin-bottom: .9rem; display: block; }
+    h2 { font-size: clamp(2rem, 4vw, 3.1rem); }
+    .section-head p { color: var(--ink-soft); font-size: 1.12rem; margin: 1rem 0 0; }
+
+    /* Funciones (bento) */
+    .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.1rem; }
+    .tile {
+      grid-column: span 2;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 1.8rem; position: relative; overflow: hidden;
+      transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s;
+    }
+    .tile:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+    .tile.wide { grid-column: span 3; }
+    .tile.feature {
+      background: linear-gradient(150deg, var(--wine) 0%, var(--wine-deep) 100%);
+      color: #f8ece3; border: none;
+    }
+    .tile.feature p { color: #e6cfc4; }
+    .tile.feature .icon { background: rgba(255,255,255,.12); color: var(--sand-soft); }
+    .icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: grid; place-items: center; margin-bottom: 1.2rem;
+      background: color-mix(in srgb, var(--sand) 22%, transparent); color: var(--wine);
+    }
+    @media (prefers-color-scheme: dark) { .icon { color: var(--sand-soft); } }
+    .icon svg { width: 24px; height: 24px; }
+    .tile h3 { font-size: 1.4rem; margin-bottom: .55rem; }
+    .tile p { margin: 0; color: var(--ink-soft); font-size: .98rem; }
+    .tile .watermark {
+      position: absolute; right: -10px; bottom: -30px; font-family: var(--serif);
+      font-size: 9rem; line-height: 1; opacity: .08; font-weight: 700; pointer-events: none;
+    }
+    @media (max-width: 960px) { .tile, .tile.wide { grid-column: span 3; } }
+    @media (max-width: 640px) { .tile, .tile.wide { grid-column: span 6; } }
+
+    /* Escaparates */
+    .showcase { background: var(--paper-2); }
+    .spot { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .spot + .spot { margin-top: 7rem; }
+    .spot.flip .spot-media { order: 2; }
+    .spot-media { position: relative; display: flex; justify-content: center; }
+    .spot-media .blob {
+      position: absolute; width: 380px; height: 380px; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, color-mix(in srgb, var(--sand) 50%, transparent), transparent 68%);
+    }
+    .spot-media .phone { width: 270px; }
+    .spot-media .duo { position: relative; width: 420px; height: 600px; max-width: 100%; }
+    .spot-media .duo .phone { position: absolute; width: 245px; }
+    .spot-media .duo .phone:first-child { left: 0; top: 0; rotate: -4deg; }
+    .spot-media .duo .phone:last-child { right: 0; bottom: 0; rotate: 4deg; }
+    .spot-text h2 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); margin-bottom: 1.1rem; }
+    .spot-text > p { color: var(--ink-soft); font-size: 1.1rem; margin: 0 0 1.6rem; }
+    .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: .85rem; }
+    .checks li { display: flex; gap: .8rem; align-items: flex-start; }
+    .checks li::before {
+      content: ""; flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%;
+      background: var(--wine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat;
+    }
+    @media (max-width: 860px) {
+      .spot { grid-template-columns: 1fr; gap: 2.5rem; text-align: left; }
+      .spot.flip .spot-media { order: 0; }
+      .spot-media .duo { width: 340px; height: 500px; }
+      .spot-media .duo .phone { width: 200px; }
+      .spot-media .phone { width: 230px; }
+    }
+
+    /* Galería */
+    .gallery {
+      display: flex; gap: 1.6rem; overflow-x: auto; scroll-snap-type: x mandatory;
+      padding: 1rem 1.25rem 2.5rem; margin: 0 auto; max-width: var(--max);
+      scrollbar-width: thin; scrollbar-color: var(--sand) transparent;
+    }
+    .gallery figure { margin: 0; flex: none; width: 230px; scroll-snap-align: center; text-align: center; }
+    .gallery button { all: unset; cursor: zoom-in; display: block; border-radius: 38px; }
+    .gallery button:focus-visible { outline: 3px solid var(--sand); outline-offset: 4px; }
+    .gallery .phone { transition: transform .3s; }
+    .gallery button:hover .phone { transform: translateY(-6px) scale(1.02); }
+    .gallery figcaption { margin-top: 1rem; font-family: var(--serif); font-size: 1.1rem; }
+    dialog.lightbox {
+      border: none; padding: 0; background: transparent; max-width: 92vw; max-height: 92vh;
+    }
+    dialog.lightbox::backdrop { background: rgba(20, 8, 11, .82); backdrop-filter: blur(6px); }
+    dialog.lightbox img { max-height: 88vh; width: auto; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+    dialog.lightbox form { position: absolute; top: .6rem; right: .6rem; }
+    dialog.lightbox button {
+      width: 42px; height: 42px; border-radius: 50%; border: none; cursor: pointer;
+      background: rgba(0,0,0,.55); color: #fff; font-size: 1.4rem; line-height: 1;
+    }
+
+    /* Cita */
+    .quote { text-align: center; padding: 7rem 0; position: relative; }
+    .quote blockquote { margin: 0 auto; max-width: 52rem; font-family: var(--serif); font-size: clamp(1.7rem, 3.6vw, 2.8rem); line-height: 1.25; font-style: italic; }
+    .quote blockquote::before { content: "“"; display: block; font-size: 6rem; line-height: .6; color: var(--sand); font-style: normal; margin-bottom: 1rem; }
+    .quote cite { display: block; margin-top: 1.6rem; font-style: normal; color: var(--ink-soft); font-size: 1rem; letter-spacing: .04em; }
+    .quote img { width: 72px; margin: 2.4rem auto 0; opacity: .9; }
+
+    /* Pasos */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; counter-reset: step; }
+    .step { padding: 2rem; border-radius: var(--radius); border: 1px dashed color-mix(in srgb, var(--sand) 70%, transparent); position: relative; }
+    .step::before {
+      counter-increment: step; content: counter(step, upper-roman);
+      font-family: var(--serif); font-size: 2.6rem; color: var(--sand); display: block; line-height: 1; margin-bottom: 1rem;
+    }
+    .step h3 { font-size: 1.35rem; margin-bottom: .5rem; }
+    .step p { margin: 0; color: var(--ink-soft); }
+    .step code { font-size: .92em; background: var(--paper-2); padding: .1rem .4rem; border-radius: 6px; }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+
+    /* Descargar */
+    .download {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(201,162,122,.28), transparent 45%),
+        radial-gradient(circle at 90% 100%, rgba(201,162,122,.18), transparent 40%),
+        linear-gradient(160deg, var(--wine) 0%, var(--wine-deep) 100%);
+      color: #f8ece3;
+    }
+    .download .kicker { color: var(--sand); }
+    .download .section-head p { color: #e2c9bf; }
+    .download h2 em { color: var(--sand); }
+    .stores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+    .store {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius); padding: 2rem; display: flex; flex-direction: column; gap: 1rem;
+      transition: transform .3s, background .3s;
+    }
+    .store:hover { transform: translateY(-5px); background: rgba(255,255,255,.1); }
+    .store h3 { font-size: 1.5rem; }
+    .store p { margin: 0; color: #e2c9bf; flex: 1; }
+    .store .tag { align-self: flex-start; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .3rem .7rem; border-radius: 999px; background: rgba(201,162,122,.2); color: var(--sand-soft); }
+    .store a.badge-link { display: inline-block; transition: transform .2s; }
+    .store a.badge-link:hover { transform: scale(1.03); }
+    .store a.badge-link img { height: 54px; width: auto; }
+    .copy {
+      display: flex; align-items: center; gap: .4rem; margin-top: .2rem;
+      font-size: .85rem; color: #e2c9bf;
+    }
+    .copy code { background: rgba(0,0,0,.25); padding: .3rem .55rem; border-radius: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+    .copy button {
+      border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; border-radius: 8px;
+      padding: .3rem .6rem; cursor: pointer; font: inherit; font-size: .8rem; white-space: nowrap;
+    }
+    .copy button:hover { background: rgba(255,255,255,.1); }
+    @media (max-width: 900px) { .stores { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; } }
+
+    /* FAQ */
+    .faq { max-width: 780px; margin: 0 auto; display: grid; gap: .8rem; }
+    .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 1.4rem; transition: box-shadow .3s; }
+    .faq details[open] { box-shadow: 0 20px 40px -30px rgba(61,15,27,.5); }
+    .faq summary {
+      cursor: pointer; list-style: none; padding: 1.2rem 0; font-weight: 600; font-size: 1.05rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-family: var(--serif); font-size: 1.7rem; color: var(--sand); transition: transform .3s; line-height: 1; }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { margin: 0 0 1.3rem; color: var(--ink-soft); }
+    .faq a { color: var(--wine-soft); }
+
+    /* Pie */
+    footer { padding: 4rem 0 3rem; border-top: 1px solid var(--line); }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; align-items: flex-start; }
+    .foot p { color: var(--ink-soft); margin: .6rem 0 0; max-width: 26rem; font-size: .95rem; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: .95rem; }
+    .foot-links a { color: var(--ink-soft); text-decoration: none; }
+    .foot-links a:hover { color: var(--ink); text-decoration: underline; }
+    .fine { margin-top: 2.5rem; font-size: .85rem; color: var(--ink-soft); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+
+    /* Aparición al desplazarse */
+    .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal.d1 { transition-delay: .08s; } .reveal.d2 { transition-delay: .16s; } .reveal.d3 { transition-delay: .24s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js .reveal { opacity: 1; transform: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>Política de Privacidad de Rocinante</h1>
-        <span class="date">Última actualización: 6 de julio de 2026</span>
+  <!-- Iconos reutilizables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-shelf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M9 4v16M14 5l4 15M3 20h18"/></symbol>
+      <symbol id="i-progress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-fedi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2 6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+      <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.5-1.5-1.8-1.5-3s1-2 2.5-2H18a3 3 0 0 0 3-3c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
+    </defs>
+  </svg>
 
-        <p>Esta política de privacidad describe cómo la aplicación móvil <strong>Rocinante</strong> ("la Aplicación") gestiona la información de los usuarios. Rocinante es un cliente de código abierto diseñado para interactuar con la red social federada BookWyrm.</p>
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Rocinante, inicio">
+        <img src="assets/img/emblem.png" alt="" width="38" height="38">
+        Rocinante
+      </a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="#funciones">Funciones</a>
+        <a href="#capturas">Capturas</a>
+        <a href="#preguntas">Preguntas</a>
+        <a href="https://github.com/ferlagod/Rocinante" rel="noopener">Código</a>
+        <a class="btn" href="#descargar">Descargar</a>
+      </nav>
+    </div>
+  </header>
 
-        <h2>1. Recopilación y uso de datos personales</h2>
-        <p>Rocinante es una aplicación centrada en la privacidad. La Aplicación no recopila, almacena, analiza ni transmite datos personales, telemétricos o de uso a servidores propios ni a terceros. No contiene SDKs de rastreo, herramientas de análisis estadístico ni librerías publicitarias de ningún tipo.</p>
-        <p>Toda la información generada o introducida en la Aplicación (credenciales de acceso, publicaciones, listas de lectura, interacción comunitaria y progreso) se transmite de forma cifrada única y directamente entre tu dispositivo y la instancia de BookWyrm a la que decidas conectarte.</p>
-        <p><strong>Nota sobre infraestructuras de terceros:</strong> Ten en cuenta que, al ser una red descentralizada, la instancia de BookWyrm que elijas puede utilizar servicios o proxies de terceros (como Cloudflare u otros escudos de red) para su protección y funcionamiento. Rocinante no tiene ningún control sobre las políticas de privacidad, la recopilación de datos de red o los desafíos de seguridad (como captchas) que estos intermediarios o los administradores de tu instancia puedan implementar durante tu conexión.</p>
+  <main id="top">
+    <!-- ── Hero ── -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow reveal"><span class="dot"></span> Cliente libre para BookWyrm</span>
+          <h1 class="reveal d1">Tu biblioteca,<br>a lomos de <em>Rocinante</em>.</h1>
+          <p class="lead reveal d2">
+            Una app nativa para Android con la que llevar tu cuenta de BookWyrm en el bolsillo:
+            estanterías, progreso de lectura, estadísticas y el feed federado de tu comunidad lectora.
+            Sin anuncios, sin rastreadores, sin algoritmos.
+          </p>
+          <div class="badges reveal d3">
+            <a href="https://play.google.com/store/apps/details?id=com.ferlagod.rocinante" rel="noopener">
+              <img src="assets/img/playstore_badge.png" alt="Disponible en Google Play" height="52">
+            </a>
+            <a href="https://f-droid.org/es/packages/com.ferlagod.rocinante/" rel="noopener">
+              <img src="assets/img/fdroid-badge-es.png" alt="Consíguelo en F-Droid" height="52">
+            </a>
+            <a href="obtainium://add/https://github.com/ferlagod/Rocinante">
+              <img src="assets/img/obtainium_badge.png" alt="Consíguelo en Obtainium" height="52">
+            </a>
+          </div>
+          <div class="trust reveal d3">
+            <span><svg><use href="#i-code"/></svg> Software libre · GPLv3</span>
+            <span><svg><use href="#i-lock"/></svg> Cero rastreadores</span>
+            <span><svg><use href="#i-globe"/></svg> 17 idiomas</span>
+          </div>
+        </div>
 
-        <h2>2. Permisos de la aplicación</h2>
-        <p>Para funcionar correctamente, Rocinante solicita los siguientes permisos en el sistema Android. Se usan estrictamente para las funcionalidades descritas a continuación:</p>
-        <ul>
-            <li><strong>Acceso a Internet (INTERNET, ACCESS_NETWORK_STATE):</strong> Esencial para conectar la Aplicación con tu instancia de BookWyrm y sincronizar el contenido de la red federada.</li>
-            <li><strong>Cámara (CAMERA):</strong> Se utiliza exclusivamente para escanear códigos de barras de libros o fotografiar portadas. Las imágenes se procesan localmente o se envían a tu propia instancia de BookWyrm si decides incluirlas en una publicación.</li>
-            <li><strong>Notificaciones (POST_NOTIFICATIONS):</strong> Se emplea únicamente para mostrar recordatorios diarios de lectura configurados por el usuario. Estas notificaciones se generan y programan localmente en el dispositivo, sin depender de servicios en la nube.</li>
-            <li><strong>Ejecución en segundo plano (FOREGROUND_SERVICE, WAKE_LOCK, RECEIVE_BOOT_COMPLETED):</strong> Necesarios para mantener activas las tareas de sincronización de la biblioteca y la programación de los recordatorios tras reiniciar el dispositivo.</li>
-        </ul>
+        <div class="hero-phones" aria-hidden="true">
+          <div class="ring"></div>
+          <div class="phone p1"><img src="assets/img/screen-1.png" alt="" loading="eager"></div>
+          <div class="phone p2"><img src="assets/img/screen-5.png" alt="" loading="eager"></div>
+          <div class="phone p3"><img src="assets/img/screen-3.png" alt="" loading="eager"></div>
+        </div>
+      </div>
+    </section>
 
-        <h2>3. Retención y eliminación de datos</h2>
-        <p>Rocinante no dispone de infraestructura centralizada ni servidores propios, por lo que no retenemos tus datos.</p>
-        <ul>
-            <li><strong>Datos locales:</strong> Puedes eliminar todos los datos de sesión y preferencias almacenados por la Aplicación en tu dispositivo en cualquier momento. Para ello, basta con borrar los datos y la caché de la aplicación desde los ajustes de tu sistema Android.</li>
-            <li><strong>Datos en la red (BookWyrm):</strong> Para eliminar tu cuenta, tus publicaciones o tu actividad en la red federada, debes solicitar la eliminación directamente desde la configuración web de la instancia de BookWyrm en la que te registraste.</li>
-        </ul>
-
-        <h2>4. Compartición de datos con terceros</h2>
-        <p>La Aplicación no comparte, vende ni cede ningún tipo de información a terceros. Todo el código fuente de Rocinante es libre, transparente y puede ser auditado públicamente bajo los términos de la licencia AGPL-3.0.</p>
-
-        <h2>5. Privacidad infantil</h2>
-        <p>Rocinante no está dirigida a menores de 13 años. Dado que no recopilamos datos de los usuarios, no recopilamos de forma consciente información personal de menores. Si un menor utiliza la aplicación para conectarse a una instancia de BookWyrm, la responsabilidad de la gestión de la cuenta recae sobre las políticas de dicha instancia.</p>
-
-        <h2>6. Cambios en la Política de Privacidad</h2>
-        <p>Esta política puede actualizarse puntualmente para reflejar cambios en las características de la Aplicación o nuevos requisitos técnicos de las plataformas de distribución. Cualquier modificación se publicará de forma accesible en esta misma URL.</p>
-
-        <h2>7. Contacto</h2>
-        <p>Si tienes alguna duda sobre esta política de privacidad o sobre el funcionamiento de la aplicación, puedes abrir una incidencia (issue) en el repositorio oficial del código fuente: <a href="https://forjalibre.eu/ferlagod/rocinante_android" target="_blank" rel="noopener noreferrer">https://forjalibre.eu/ferlagod/rocinante_android</a>.</p>
+    <div class="ribbon" aria-hidden="true">
+      <div class="ribbon-track">
+        <span>Funciona con cualquier instancia de BookWyrm</span>
+        <span>Federado con ActivityPub</span>
+        <span>Material You</span>
+        <span>Código abierto</span>
+        <span>Escáner de ISBN</span>
+        <span>Estadísticas de lectura</span>
+        <span>Funciona con cualquier instancia de BookWyrm</span>
+        <span>Federado con ActivityPub</span>
+        <span>Material You</span>
+        <span>Código abierto</span>
+        <span>Escáner de ISBN</span>
+        <span>Estadísticas de lectura</span>
+      </div>
     </div>
 
+    <!-- ── Funciones ── -->
+    <section id="funciones">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Funciones</span>
+          <h2>Todo lo que un lector <em>necesita</em>, nada que no.</h2>
+          <p>Rocinante habla directamente con tu instancia de BookWyrm. Lo que anotas aquí se ve en la web, y al revés.</p>
+        </div>
+
+        <div class="bento">
+          <article class="tile wide feature reveal">
+            <div class="icon"><svg><use href="#i-shelf"/></svg></div>
+            <h3>Estanterías a tu manera</h3>
+            <p>Leyendo, Por leer, Leídos, Abandonados y las tuyas propias. En lista o en un muro de portadas, agrupadas por series o autores, ordenadas por título, nota o fecha de lectura, y filtradas por el año en que las terminaste.</p>
+            <span class="watermark" aria-hidden="true">❦</span>
+          </article>
+          <article class="tile wide reveal d1">
+            <div class="icon"><svg><use href="#i-chart"/></svg></div>
+            <h3>Estadísticas que dan ganas de leer</h3>
+            <p>Gráficas por año y por mes, páginas leídas, nota media, tu lectura más rápida y la más lenta, y un resumen anual listo para compartir. Toca una barra y verás los libros que cuenta.</p>
+          </article>
+          <article class="tile reveal">
+            <div class="icon"><svg><use href="#i-progress"/></svg></div>
+            <h3>Progreso al instante</h3>
+            <p>Anota la página o el porcentaje, también en ebooks, con atajos para sumar sin teclado. Y descubre cuánto te falta al ritmo que llevas.</p>
+          </article>
+          <article class="tile reveal d1">
+            <div class="icon"><svg><use href="#i-fedi"/></svg></div>
+            <h3>Feed federado</h3>
+            <p>Publica, responde y da me gusta. Elige la privacidad de cada mensaje y tapa los spoilers.</p>
+          </article>
+          <article class="tile reveal d2">
+            <div class="icon"><svg><use href="#i-scan"/></svg></div>
+            <h3>Escáner de ISBN</h3>
+            <p>Apunta la cámara al código de barras y encuentra el libro que tienes en la mano. Si no existe, créalo desde la app.</p>
+          </article>
+          <article class="tile reveal">
+            <div class="icon"><svg><use href="#i-bell"/></svg></div>
+            <h3>Recordatorios locales</h3>
+            <p>Un aviso diario a la hora que quieras para no perder el hábito, generado en tu móvil y sin pasar por ninguna nube.</p>
+          </article>
+          <article class="tile reveal d1">
+            <div class="icon"><svg><use href="#i-palette"/></svg></div>
+            <h3>Hecha para Android</h3>
+            <p>Jetpack Compose y Material You: los colores de tu fondo de pantalla o los tuyos, negro puro para pantallas OLED y soporte para plegables.</p>
+          </article>
+          <article class="tile reveal d2">
+            <div class="icon"><svg><use href="#i-lock"/></svg></div>
+            <h3>Privada por diseño</h3>
+            <p>Sin servidores propios, sin analíticas, sin publicidad. Tus datos viajan solo entre tu móvil y tu instancia.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Escaparates ── -->
+    <section class="showcase" id="tour">
+      <div class="wrap">
+        <div class="spot">
+          <div class="spot-media reveal">
+            <div class="blob"></div>
+            <div class="duo">
+              <div class="phone"><img src="assets/img/screen-1.png" alt="Feed de actividad de Rocinante con comentarios de otros lectores" loading="lazy"></div>
+              <div class="phone"><img src="assets/img/screen-2.png" alt="Panel para responder y dar me gusta a una publicación" loading="lazy"></div>
+            </div>
+          </div>
+          <div class="spot-text reveal d1">
+            <span class="kicker">Comunidad</span>
+            <h2>Tu red lectora, <em>sin muros</em>.</h2>
+            <p>BookWyrm forma parte del Fediverso: sigues a lectores de cualquier instancia y conversas con ellos como si estuvierais en la misma.</p>
+            <ul class="checks">
+              <li>Comentarios, citas y reseñas con su libro, autor y nota.</li>
+              <li>Respuestas y me gusta sin salir del feed.</li>
+              <li>Notificaciones de tu instancia, con acceso directo al perfil de quien te sigue.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spot flip">
+          <div class="spot-media reveal">
+            <div class="blob"></div>
+            <div class="phone"><img src="assets/img/screen-4.png" alt="Hoja para actualizar el progreso de lectura con comentario y aviso de spoiler" loading="lazy"></div>
+          </div>
+          <div class="spot-text reveal d1">
+            <span class="kicker">Progreso</span>
+            <h2>Apunta por dónde vas <em>en segundos</em>.</h2>
+            <p>Abre el libro que estás leyendo, escribe la página y listo. Si te apetece, compártelo con un comentario.</p>
+            <ul class="checks">
+              <li>Páginas o porcentaje, también en páginas del ebook.</li>
+              <li>Publicación opcional en el feed, con privacidad y aviso de spoiler.</li>
+              <li>Fechas de inicio y fin editables, y relecturas por separado.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spot">
+          <div class="spot-media reveal">
+            <div class="blob"></div>
+            <div class="phone"><img src="assets/img/screen-3.png" alt="Estantería Leyendo con recordatorio diario y portadas de libros" loading="lazy"></div>
+          </div>
+          <div class="spot-text reveal d1">
+            <span class="kicker">Mis libros</span>
+            <h2>Tus estanterías, <em>bien ordenadas</em>.</h2>
+            <p>Encuentra cualquier libro de tu historial lector, aunque lo catalogues años después de haberlo leído.</p>
+            <ul class="checks">
+              <li>Filtra los leídos por el año en que los terminaste.</li>
+              <li>Agrupa por series, en orden de lectura, o por autor.</li>
+              <li>Mueve libros entre estanterías y deshaz con un toque.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spot flip">
+          <div class="spot-media reveal">
+            <div class="blob"></div>
+            <div class="phone"><img src="assets/img/screen-6.png" alt="Pantalla de búsqueda con opción de escanear código ISBN" loading="lazy"></div>
+          </div>
+          <div class="spot-text reveal d1">
+            <span class="kicker">Descubrir</span>
+            <h2>El próximo libro, <em>a un toque</em>.</h2>
+            <p>Busca por título o autor en tu instancia y en sus catálogos externos, o explora por materias de Open Library.</p>
+            <ul class="checks">
+              <li>Escáner de códigos de barras ISBN integrado.</li>
+              <li>Ficha completa: ediciones, series, reseñas y quién lo escribió.</li>
+              <li>¿No está? Añádelo tú mismo desde la app.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Capturas ── -->
+    <section id="capturas">
+      <div class="section-head reveal wrap">
+        <span class="kicker">Capturas</span>
+        <h2>Echa un vistazo <em>por dentro</em>.</h2>
+        <p>Toca cualquier pantalla para verla en grande.</p>
+      </div>
+      <div class="gallery reveal" role="list">
+        <figure role="listitem"><button type="button" data-full="assets/img/screen-1.png" aria-label="Ampliar: Actividad"><div class="phone"><img src="assets/img/screen-1.png" alt="Actividad" loading="lazy"></div></button><figcaption>Actividad</figcaption></figure>
+        <figure role="listitem"><button type="button" data-full="assets/img/screen-2.png" aria-label="Ampliar: Responder"><div class="phone"><img src="assets/img/screen-2.png" alt="Responder" loading="lazy"></div></button><figcaption>Responder</figcaption></figure>
+        <figure role="listitem"><button type="button" data-full="assets/img/screen-3.png" aria-label="Ampliar: Mis libros"><div class="phone"><img src="assets/img/screen-3.png" alt="Mis libros" loading="lazy"></div></button><figcaption>Mis libros</figcaption></figure>
+        <figure role="listitem"><button type="button" data-full="assets/img/screen-4.png" aria-label="Ampliar: Progreso"><div class="phone"><img src="assets/img/screen-4.png" alt="Progreso" loading="lazy"></div></button><figcaption>Progreso</figcaption></figure>
+        <figure role="listitem"><button type="button" data-full="assets/img/screen-5.png" aria-label="Ampliar: Perfil"><div class="phone"><img src="assets/img/screen-5.png" alt="Perfil" loading="lazy"></div></button><figcaption>Perfil</figcaption></figure>
+        <figure role="listitem"><button type="button" data-full="assets/img/screen-6.png" aria-label="Ampliar: Buscar"><div class="phone"><img src="assets/img/screen-6.png" alt="Buscar" loading="lazy"></div></button><figcaption>Buscar</figcaption></figure>
+      </div>
+      <dialog class="lightbox" id="lightbox" aria-label="Captura ampliada">
+        <form method="dialog"><button aria-label="Cerrar">×</button></form>
+        <img src="" alt="">
+      </dialog>
+    </section>
+
+    <!-- ── Cita ── -->
+    <div class="quote">
+      <div class="wrap reveal">
+        <blockquote>El que lee mucho y anda mucho, ve mucho y sabe mucho.</blockquote>
+        <cite>— Miguel de Cervantes, <i>Don Quijote de la Mancha</i></cite>
+        <img src="assets/img/emblem.png" alt="" width="72" height="72">
+      </div>
+    </div>
+
+    <!-- ── Cómo empezar ── -->
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Cómo empezar</span>
+          <h2>Ensillar y <em>a leer</em>.</h2>
+        </div>
+        <div class="steps">
+          <div class="step reveal">
+            <h3>Instala Rocinante</h3>
+            <p>Desde Google Play, F-Droid u Obtainium. Es gratis y lo seguirá siendo.</p>
+          </div>
+          <div class="step reveal d1">
+            <h3>Conecta tu instancia</h3>
+            <p>Escribe la dirección de tu servidor de BookWyrm, por ejemplo <code>bookwyrm.social</code>, y entra con tu cuenta.</p>
+          </div>
+          <div class="step reveal d2">
+            <h3>Abre tu estantería</h3>
+            <p>Tus libros, tu progreso y tu comunidad, ya sincronizados con la web.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Descargar ── -->
+    <section class="download" id="descargar">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Descargar</span>
+          <h2>Elige tu <em>caballeriza</em>.</h2>
+          <p>La misma app, tres maneras de instalarla. Todas gratuitas y con actualizaciones.</p>
+        </div>
+        <div class="stores">
+          <div class="store reveal">
+            <span class="tag">La más sencilla</span>
+            <h3>Google Play</h3>
+            <p>Instalación con un toque y actualizaciones automáticas desde la tienda de tu móvil.</p>
+            <a class="badge-link" href="https://play.google.com/store/apps/details?id=com.ferlagod.rocinante" rel="noopener">
+              <img src="assets/img/playstore_badge.png" alt="Disponible en Google Play" height="54">
+            </a>
+          </div>
+          <div class="store reveal d1">
+            <span class="tag">Compilada desde el código</span>
+            <h3>F-Droid</h3>
+            <p>El catálogo de software libre para Android. F-Droid compila cada versión a partir del código publicado.</p>
+            <a class="badge-link" href="https://f-droid.org/es/packages/com.ferlagod.rocinante/" rel="noopener">
+              <img src="assets/img/fdroid-badge-es.png" alt="Consíguelo en F-Droid" height="54">
+            </a>
+          </div>
+          <div class="store reveal d2">
+            <span class="tag">La primera en llegar</span>
+            <h3>Obtainium</h3>
+            <p>Recibe cada versión en cuanto se publica en GitHub, directamente desde la fuente.</p>
+            <a class="badge-link" href="obtainium://add/https://github.com/ferlagod/Rocinante">
+              <img src="assets/img/obtainium_badge.png" alt="Consíguelo en Obtainium" height="54">
+            </a>
+            <div class="copy">
+              <code id="repo-url">https://github.com/ferlagod/Rocinante</code>
+              <button type="button" id="copy-btn">Copiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Preguntas ── -->
+    <section id="preguntas">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Preguntas frecuentes</span>
+          <h2>Antes de <em>partir</em>.</h2>
+        </div>
+        <div class="faq reveal">
+          <details>
+            <summary>¿Qué es BookWyrm?</summary>
+            <p>Una red social para lectores, libre y descentralizada, parecida a Goodreads pero sin una empresa detrás. Hay muchos servidores (instancias) conectados entre sí mediante ActivityPub, el mismo protocolo que usa Mastodon. Más información en <a href="https://joinbookwyrm.com/es/" rel="noopener">joinbookwyrm.com</a>.</p>
+          </details>
+          <details>
+            <summary>¿Necesito una cuenta?</summary>
+            <p>Sí, Rocinante es un cliente: necesitas una cuenta en cualquier instancia de BookWyrm. Si aún no tienes una, puedes elegir servidor en <a href="https://joinbookwyrm.com/es/instances/" rel="noopener">la lista de instancias</a>.</p>
+          </details>
+          <details>
+            <summary>¿Cuánto cuesta?</summary>
+            <p>Nada. Rocinante es gratuita, sin anuncios ni compras dentro de la app. Si quieres apoyar su desarrollo, puedes hacerlo en <a href="https://liberapay.com/ferlagod./" rel="noopener">Liberapay</a>.</p>
+          </details>
+          <details>
+            <summary>¿Qué hace con mis datos?</summary>
+            <p>Nada: no tiene servidores propios ni analíticas. Todo viaja cifrado entre tu móvil y tu instancia. Lo explicamos en detalle en la <a href="privacidad.html">política de privacidad</a>.</p>
+          </details>
+          <details>
+            <summary>¿En qué idiomas está?</summary>
+            <p>En 17: español, inglés, catalán, gallego, francés, alemán, italiano, portugués, neerlandés, polaco, rumano, checo, sueco, danés, finés, griego y ucraniano.</p>
+          </details>
+          <details>
+            <summary>He encontrado un fallo o tengo una idea</summary>
+            <p>¡Gracias! Abre una incidencia en <a href="https://github.com/ferlagod/Rocinante/issues" rel="noopener">GitHub</a> y cuéntanos qué ha pasado o qué te gustaría ver.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <div>
+          <a class="brand" href="#top"><img src="assets/img/emblem.png" alt="" width="38" height="38"> Rocinante</a>
+          <p>Cliente nativo, libre y sin rastreadores de BookWyrm para Android.</p>
+        </div>
+        <div class="foot-links">
+          <a href="#descargar">Descargar</a>
+          <a href="https://github.com/ferlagod/Rocinante" rel="noopener">Código fuente</a>
+          <a href="https://github.com/ferlagod/Rocinante/releases" rel="noopener">Versiones</a>
+          <a href="privacidad.html">Privacidad</a>
+          <a href="https://liberapay.com/ferlagod./" rel="noopener">Apoyar</a>
+        </div>
+      </div>
+      <div class="fine">
+        <span>© 2026 <a href="https://ferlagod.eu" rel="noopener">ferlagod</a> · Licencia GPLv3</span>
+        <span>Rocinante no está afiliada a BookWyrm. Google Play es una marca de Google LLC.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Sombra de la barra al bajar
+    const nav = document.getElementById('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', scrollY > 10);
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Aparición al entrar en pantalla
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    // Capturas ampliadas
+    const box = document.getElementById('lightbox');
+    const boxImg = box.querySelector('img');
+    document.querySelectorAll('.gallery button').forEach((b) => {
+      b.addEventListener('click', () => {
+        boxImg.src = b.dataset.full;
+        boxImg.alt = b.querySelector('img').alt;
+        box.showModal();
+      });
+    });
+    box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+
+    // Copiar la dirección del repositorio para Obtainium
+    const copyBtn = document.getElementById('copy-btn');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('repo-url').textContent);
+        copyBtn.textContent = '¡Copiada!';
+      } catch {
+        copyBtn.textContent = 'Cópiala a mano';
+      }
+      setTimeout(() => (copyBtn.textContent = 'Copiar'), 2000);
+    });
+  </script>
 </body>
 </html>

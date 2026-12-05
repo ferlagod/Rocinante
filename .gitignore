@@ -68,6 +68,8 @@ test_*.py
 test_*.kt
 test_*.sh
 *.html
+# La web de GitHub Pages sí se versiona
+!docs/*.html
 inbox.json
 
 # Scripts de utilidades locales (no necesarios para F-Droid)
