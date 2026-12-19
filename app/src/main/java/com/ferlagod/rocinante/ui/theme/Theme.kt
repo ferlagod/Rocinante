@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val LightColorScheme = lightColorScheme(
+internal val LightColorScheme = lightColorScheme(
     primary = PrimaryLight,
     onPrimary = OnPrimaryLight,
     primaryContainer = PrimaryContainerLight,
@@ -57,7 +57,7 @@ private val LightColorScheme = lightColorScheme(
     outline = OutlineLight
 )
 
-private val DarkColorScheme = darkColorScheme(
+internal val DarkColorScheme = darkColorScheme(
     primary = PrimaryDark,
     onPrimary = OnPrimaryDark,
     primaryContainer = PrimaryContainerDark,
@@ -86,6 +86,7 @@ private val DarkColorScheme = darkColorScheme(
  *
  * @param darkTheme Determina si el tema oscuro debe aplicarse. Por defecto detecta los ajustes del sistema.
  * @param dynamicColor Indica si se debe intentar usar el tema dinámico (Material You) del dispositivo.
+ * @param palette Paleta propia que se usa cuando no hay colores dinámicos.
  * @param content El contenido de la UI que heredará este estilo de diseño.
  */
 @Composable
@@ -95,6 +96,8 @@ fun RocinanteTheme(
     dynamicColor: Boolean = true,
     // Negro puro de fondo en el tema oscuro (pantallas OLED).
     pureBlack: Boolean = false,
+    // Paleta propia, para cuando no se usan los colores del fondo de pantalla.
+    palette: com.ferlagod.rocinante.data.local.AppPalette = com.ferlagod.rocinante.data.local.AppPalette.ROCINANTE,
     content: @Composable () -> Unit
 ) {
     val baseScheme = when {
@@ -102,8 +105,14 @@ fun RocinanteTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DarkColorScheme
-        else      -> LightColorScheme
+        else -> when (palette) {
+            com.ferlagod.rocinante.data.local.AppPalette.PARCHMENT ->
+                if (darkTheme) ParchmentDarkScheme else ParchmentLightScheme
+            com.ferlagod.rocinante.data.local.AppPalette.LIBRARY ->
+                if (darkTheme) LibraryDarkScheme else LibraryLightScheme
+            com.ferlagod.rocinante.data.local.AppPalette.ROCINANTE ->
+                if (darkTheme) DarkColorScheme else LightColorScheme
+        }
     }
     // El fondo y las superficies a negro, y los contenedores un punto por encima para que
     // tarjetas y hojas se sigan distinguiendo del fondo.

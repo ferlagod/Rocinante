@@ -772,4 +772,7 @@
     <string name="pages_short">%1$s с.</string>
     <string name="search_empty_title">Знайдіть книгу</string>
     <string name="search_empty_body">Введіть назву, автора або ISBN.</string>
+    <string name="settings_palette">Колірна тема</string>
+    <string name="palette_parchment">Пергамент</string>
+    <string name="palette_library">Бібліотека</string>
 </resources>

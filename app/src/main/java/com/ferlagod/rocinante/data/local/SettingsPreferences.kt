@@ -47,6 +47,18 @@ enum class ThemeMode {
 }
 
 /**
+ * Paleta de colores propia de la app (cuando no se usan los colores del fondo de pantalla).
+ */
+enum class AppPalette {
+    /** La paleta original de Rocinante. */
+    ROCINANTE,
+    /** Burdeos sobre papel crema. */
+    PARCHMENT,
+    /** Verde de biblioteca con latón. */
+    LIBRARY
+}
+
+/**
  * Representa los ajustes de configuración local de la aplicación.
  *
  * @property themeMode El tema visual seleccionado por el usuario.
@@ -102,7 +114,9 @@ data class SettingsData(
      */
     val dynamicColor: Boolean = true,
     /** Negro puro en el tema oscuro: en pantallas OLED gasta menos y se lee mejor de noche. */
-    val pureBlack: Boolean = false
+    val pureBlack: Boolean = false,
+    /** Paleta propia elegida; solo se ve con los colores del fondo de pantalla apagados. */
+    val palette: AppPalette = AppPalette.ROCINANTE
 )
 
 /**
@@ -131,6 +145,7 @@ class SettingsPreferences(private val context: Context) {
         private val KEY_DISMISSED_ANNOUNCEMENTS = stringSetPreferencesKey("dismissed_announcements")
         private val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         private val KEY_PURE_BLACK = booleanPreferencesKey("pure_black")
+        private val KEY_PALETTE = stringPreferencesKey("palette")
     }
 
     /**
@@ -184,7 +199,10 @@ class SettingsPreferences(private val context: Context) {
                 shelfSortMode,
                 shelfDisplayMode,
                 dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: true,
-                pureBlack = prefs[KEY_PURE_BLACK] ?: false
+                pureBlack = prefs[KEY_PURE_BLACK] ?: false,
+                palette = prefs[KEY_PALETTE]
+                    ?.let { name -> AppPalette.entries.firstOrNull { it.name == name } }
+                    ?: AppPalette.ROCINANTE
             )
         }
 
@@ -202,6 +220,17 @@ class SettingsPreferences(private val context: Context) {
     /** Usar (true) o no los colores del fondo de pantalla. */
     suspend fun setDynamicColor(enabled: Boolean) {
         context.settingsDataStore.edit { prefs -> prefs[KEY_DYNAMIC_COLOR] = enabled }
+    }
+
+    /**
+     * Elige una paleta propia. Apaga a la vez los colores del fondo de pantalla: si siguieran
+     * encendidos, la paleta elegida no se vería y el cambio parecería no hacer nada.
+     */
+    suspend fun setPalette(palette: AppPalette) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_PALETTE] = palette.name
+            prefs[KEY_DYNAMIC_COLOR] = false
+        }
     }
 
     /** Negro puro (true) en el tema oscuro. */

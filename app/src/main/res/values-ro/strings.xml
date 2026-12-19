@@ -755,4 +755,7 @@ Corectare căutare: S-a remediat eroarea care împiedica deschiderea detaliilor 
     <string name="pages_short">%1$s pag.</string>
     <string name="search_empty_title">Caută o carte</string>
     <string name="search_empty_body">Scrie un titlu, un autor sau un ISBN.</string>
+    <string name="settings_palette">Temă de culoare</string>
+    <string name="palette_parchment">Pergament</string>
+    <string name="palette_library">Bibliotecă</string>
 </resources>

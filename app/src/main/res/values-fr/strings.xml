@@ -732,4 +732,7 @@ Correction de la recherche : Correction du bug qui empêchait d\'ouvrir les dét
     <string name="pages_short">%1$s p.</string>
     <string name="search_empty_title">Cherchez un livre</string>
     <string name="search_empty_body">Saisissez un titre, un auteur ou un ISBN.</string>
+    <string name="settings_palette">Thème de couleur</string>
+    <string name="palette_parchment">Parchemin</string>
+    <string name="palette_library">Bibliothèque</string>
 </resources>

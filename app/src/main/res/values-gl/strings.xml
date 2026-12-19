@@ -732,4 +732,7 @@ Corrección en buscas: Arranxado o fallo que impedía abrir os detalles dun libr
     <string name="pages_short">%1$s páxs.</string>
     <string name="search_empty_title">Busca un libro</string>
     <string name="search_empty_body">Escribe o título, o autor ou o ISBN.</string>
+    <string name="settings_palette">Tema de cor</string>
+    <string name="palette_parchment">Pergamiño</string>
+    <string name="palette_library">Biblioteca</string>
 </resources>

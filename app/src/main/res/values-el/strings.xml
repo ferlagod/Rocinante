@@ -729,4 +729,7 @@
     <string name="pages_short">%1$s σελ.</string>
     <string name="search_empty_title">Βρείτε ένα βιβλίο</string>
     <string name="search_empty_body">Γράψτε τίτλο, συγγραφέα ή ISBN.</string>
+    <string name="settings_palette">Χρωματικό θέμα</string>
+    <string name="palette_parchment">Περγαμηνή</string>
+    <string name="palette_library">Βιβλιοθήκη</string>
 </resources>

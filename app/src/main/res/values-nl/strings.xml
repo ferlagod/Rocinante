@@ -729,4 +729,7 @@ Zoekfix: De bug opgelost die het openen van boekdetails na het zoeken verhinderd
     <string name="pages_short">%1$s blz.</string>
     <string name="search_empty_title">Zoek een boek</string>
     <string name="search_empty_body">Typ een titel, een auteur of een ISBN.</string>
+    <string name="settings_palette">Kleurenthema</string>
+    <string name="palette_parchment">Perkament</string>
+    <string name="palette_library">Bibliotheek</string>
 </resources>

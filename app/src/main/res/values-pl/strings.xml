@@ -772,4 +772,7 @@ Poprawka wyszukiwania: Naprawiono błąd uniemożliwiający otwarcie szczegół�
     <string name="pages_short">%1$s str.</string>
     <string name="search_empty_title">Znajdź książkę</string>
     <string name="search_empty_body">Wpisz tytuł, autora lub ISBN.</string>
+    <string name="settings_palette">Motyw kolorów</string>
+    <string name="palette_parchment">Pergamin</string>
+    <string name="palette_library">Biblioteka</string>
 </resources>

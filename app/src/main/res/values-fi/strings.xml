@@ -730,4 +730,7 @@ Hakun korjaus: Korjattu virhe, joka esti kirjan tietojen avaamisen haun jälkeen
     <string name="pages_short">%1$s s.</string>
     <string name="search_empty_title">Etsi kirja</string>
     <string name="search_empty_body">Kirjoita nimi, kirjailija tai ISBN.</string>
+    <string name="settings_palette">Väriteema</string>
+    <string name="palette_parchment">Pergamentti</string>
+    <string name="palette_library">Kirjasto</string>
 </resources>

@@ -770,4 +770,7 @@ Oprava vyhledávání: Byla opravena chyba, která bránila otevření podrobnos
     <string name="pages_short">%1$s str.</string>
     <string name="search_empty_title">Najděte knihu</string>
     <string name="search_empty_body">Zadejte název, autora nebo ISBN.</string>
+    <string name="settings_palette">Barevný motiv</string>
+    <string name="palette_parchment">Pergamen</string>
+    <string name="palette_library">Knihovna</string>
 </resources>

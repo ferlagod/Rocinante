@@ -732,4 +732,7 @@ Correcció en cerques: S\'ha arreglat l\'error que impedia obrir els detalls d\'
     <string name="pages_short">%1$s pàg.</string>
     <string name="search_empty_title">Cerca un llibre</string>
     <string name="search_empty_body">Escriu el títol, l\'autor o l\'ISBN.</string>
+    <string name="settings_palette">Tema de color</string>
+    <string name="palette_parchment">Pergamí</string>
+    <string name="palette_library">Biblioteca</string>
 </resources>

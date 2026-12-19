@@ -820,4 +820,7 @@ Corrección en búsquedas: Arreglado el fallo que impedía abrir los detalles de
     <string name="pages_short">%1$s págs.</string>
     <string name="search_empty_title">Busca un libro</string>
     <string name="search_empty_body">Escribe el título, el autor o el ISBN.</string>
+    <string name="settings_palette">Tema de color</string>
+    <string name="palette_parchment">Pergamino</string>
+    <string name="palette_library">Biblioteca</string>
 </resources>

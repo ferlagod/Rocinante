@@ -730,4 +730,7 @@ Suchfehler behoben: Der Fehler, der das Öffnen von Buchdetails nach einer Suche
     <string name="pages_short">%1$s S.</string>
     <string name="search_empty_title">Finde ein Buch</string>
     <string name="search_empty_body">Gib einen Titel, einen Autor oder eine ISBN ein.</string>
+    <string name="settings_palette">Farbschema</string>
+    <string name="palette_parchment">Pergament</string>
+    <string name="palette_library">Bibliothek</string>
 </resources>

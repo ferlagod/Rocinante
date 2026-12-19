@@ -68,6 +68,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsPreferences.setDynamicColor(enabled) }
     }
 
+    fun setPalette(palette: com.ferlagod.rocinante.data.local.AppPalette) {
+        viewModelScope.launch { settingsPreferences.setPalette(palette) }
+    }
+
     fun setPureBlack(enabled: Boolean) {
         viewModelScope.launch { settingsPreferences.setPureBlack(enabled) }
     }

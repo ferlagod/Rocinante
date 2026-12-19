@@ -31,6 +31,23 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
+import com.ferlagod.rocinante.ui.theme.ParchmentLightScheme
+import com.ferlagod.rocinante.ui.theme.ParchmentDarkScheme
+import com.ferlagod.rocinante.ui.theme.LightColorScheme
+import com.ferlagod.rocinante.ui.theme.LibraryLightScheme
+import com.ferlagod.rocinante.ui.theme.LibraryDarkScheme
+import com.ferlagod.rocinante.ui.theme.DarkColorScheme
+import com.ferlagod.rocinante.data.local.AppPalette
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -186,6 +203,13 @@ fun SettingsScreen(
                     ThemeSelector(
                         currentTheme = settingsState.themeMode,
                         onThemeSelected = { viewModel.setThemeMode(it) }
+                    )
+                    PaletteSelector(
+                        // Con los colores del fondo de pantalla puestos no se ve ninguna paleta propia.
+                        selected = settingsState.palette.takeUnless {
+                            settingsState.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                        },
+                        onSelected = { viewModel.setPalette(it) }
                     )
                     // Material You solo existe desde Android 12: antes no hay nada que elegir.
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -611,3 +635,90 @@ fun LanguageDialog(onDismiss: () -> Unit) {
 }
 
 // WorkManager functions removed, using ReminderManager instead
+
+/**
+ * Selector de la paleta propia de la app: una muestra redonda por paleta, con los colores que
+ * tendrá en el modo (claro u oscuro) que se está viendo ahora.
+ *
+ * @param selected Paleta en uso, o null si mandan los colores del fondo de pantalla.
+ * @param onSelected Callback al elegir una paleta.
+ */
+@Composable
+fun PaletteSelector(
+    selected: AppPalette?,
+    onSelected: (AppPalette) -> Unit
+) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val options = listOf(
+        Triple(AppPalette.ROCINANTE, R.string.palette_rocinante, if (isDark) DarkColorScheme else LightColorScheme),
+        Triple(AppPalette.PARCHMENT, R.string.palette_parchment, if (isDark) ParchmentDarkScheme else ParchmentLightScheme),
+        Triple(AppPalette.LIBRARY, R.string.palette_library, if (isDark) LibraryDarkScheme else LibraryLightScheme)
+    )
+    Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Text(
+            text = stringResource(R.string.settings_palette),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            options.forEach { (palette, nameRes, scheme) ->
+                val isSelected = palette == selected
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.RadioButton,
+                            onClick = { onSelected(palette) }
+                        )
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    // Fondo de la paleta con su color principal en el centro.
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(CircleShape)
+                            .background(scheme.surfaceContainerHighest)
+                            .border(
+                                width = if (isSelected) 3.dp else 1.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.outlineVariant,
+                                shape = CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .background(scheme.primary),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = scheme.onPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(nameRes),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
+            }
+        }
+    }
+}

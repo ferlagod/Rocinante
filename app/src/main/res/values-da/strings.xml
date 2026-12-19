@@ -810,4 +810,7 @@ Søgefejl rettet: Rettet fejlen, der forhindrede visning af bogdetaljer efter en
     <string name="pages_short">%1$s s.</string>
     <string name="search_empty_title">Find en bog</string>
     <string name="search_empty_body">Skriv en titel, en forfatter eller et ISBN.</string>
+    <string name="settings_palette">Farvetema</string>
+    <string name="palette_parchment">Pergament</string>
+    <string name="palette_library">Bibliotek</string>
 </resources>

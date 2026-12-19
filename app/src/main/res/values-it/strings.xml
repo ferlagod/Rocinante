@@ -732,4 +732,7 @@ Correzione della ricerca: Risolto il bug che impediva l\'apertura dei dettagli d
     <string name="pages_short">%1$s pag.</string>
     <string name="search_empty_title">Cerca un libro</string>
     <string name="search_empty_body">Scrivi un titolo, un autore o un ISBN.</string>
+    <string name="settings_palette">Tema colori</string>
+    <string name="palette_parchment">Pergamena</string>
+    <string name="palette_library">Biblioteca</string>
 </resources>

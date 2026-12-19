@@ -109,7 +109,8 @@ class MainActivity : AppCompatActivity() {
             RocinanteTheme(
                 darkTheme = darkTheme,
                 dynamicColor = settingsState.dynamicColor,
-                pureBlack = settingsState.pureBlack
+                pureBlack = settingsState.pureBlack,
+                palette = settingsState.palette
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),

@@ -813,4 +813,8 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="pages_short">%1$s pp.</string>
     <string name="search_empty_title">Find a book</string>
     <string name="search_empty_body">Type a title, an author or an ISBN.</string>
+    <string name="settings_palette">Color theme</string>
+    <string name="palette_rocinante" translatable="false">Rocinante</string>
+    <string name="palette_parchment">Parchment</string>
+    <string name="palette_library">Library</string>
 </resources>
