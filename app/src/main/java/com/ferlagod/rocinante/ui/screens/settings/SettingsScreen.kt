@@ -31,6 +31,25 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,12 +64,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -162,179 +177,162 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(vertical = 16.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Appearance Section
+            // Apariencia
             item {
-                SettingsSectionTitle(stringResource(R.string.settings_appearance))
-            }
-            item {
-                ThemeSelector(
-                    currentTheme = settingsState.themeMode,
-                    onThemeSelected = { viewModel.setThemeMode(it) }
-                )
-            }
-            // Material You solo existe desde Android 12: antes no hay nada que elegir.
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                item {
+                SettingsGroup(stringResource(R.string.settings_appearance)) {
+                    ThemeSelector(
+                        currentTheme = settingsState.themeMode,
+                        onThemeSelected = { viewModel.setThemeMode(it) }
+                    )
+                    // Material You solo existe desde Android 12: antes no hay nada que elegir.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        SettingsSwitch(
+                            title = stringResource(R.string.settings_dynamic_color),
+                            subtitle = stringResource(R.string.settings_dynamic_color_desc),
+                            icon = Icons.Outlined.Palette,
+                            checked = settingsState.dynamicColor,
+                            onCheckedChange = { viewModel.setDynamicColor(it) }
+                        )
+                    }
                     SettingsSwitch(
-                        title = stringResource(R.string.settings_dynamic_color),
-                        subtitle = stringResource(R.string.settings_dynamic_color_desc),
-                        checked = settingsState.dynamicColor,
-                        onCheckedChange = { viewModel.setDynamicColor(it) }
+                        title = stringResource(R.string.settings_pure_black),
+                        subtitle = stringResource(R.string.settings_pure_black_desc),
+                        icon = Icons.Outlined.DarkMode,
+                        checked = settingsState.pureBlack,
+                        onCheckedChange = { viewModel.setPureBlack(it) }
+                    )
+                    SettingsItem(
+                        title = stringResource(R.string.settings_language),
+                        // El nombre del idioma en sí mismo («Español», «Dansk»), no su código («es-ES»).
+                        subtitle = AppCompatDelegate.getApplicationLocales().get(0)?.let { locale ->
+                            locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) }
+                        } ?: stringResource(R.string.settings_theme_system),
+                        icon = Icons.Outlined.Translate,
+                        onClick = { showLanguageDialog = true }
                     )
                 }
             }
-            item {
-                SettingsSwitch(
-                    title = stringResource(R.string.settings_pure_black),
-                    subtitle = stringResource(R.string.settings_pure_black_desc),
-                    checked = settingsState.pureBlack,
-                    onCheckedChange = { viewModel.setPureBlack(it) }
-                )
-            }
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_language),
-                    // El nombre del idioma en sí mismo («Español», «Dansk»), no su código («es-ES»).
-                    subtitle = AppCompatDelegate.getApplicationLocales().get(0)?.let { locale ->
-                        locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) }
-                    } ?: stringResource(R.string.settings_theme_system),
-                    icon = Icons.Default.Language,
-                    onClick = { showLanguageDialog = true }
-                )
-            }
-            item { Divider() }
 
+            // Notificaciones
             item {
-                SettingsSectionTitle(stringResource(R.string.settings_notifications))
-            }
-            item {
-                SettingsSwitch(
-                    title = stringResource(R.string.settings_notifications),
-                    subtitle = stringResource(R.string.settings_notifications_desc),
-                    checked = settingsState.reminderEnabled,
-                    onCheckedChange = { checked ->
-                        viewModel.setReminderEnabled(checked)
-                        if (checked) {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && 
-                                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                SettingsGroup(stringResource(R.string.settings_notifications)) {
+                    SettingsSwitch(
+                        title = stringResource(R.string.settings_notifications),
+                        subtitle = stringResource(R.string.settings_notifications_desc),
+                        icon = Icons.Outlined.Notifications,
+                        checked = settingsState.reminderEnabled,
+                        onCheckedChange = { checked ->
+                            viewModel.setReminderEnabled(checked)
+                            if (checked) {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                                    launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    com.ferlagod.rocinante.workers.ReminderManager.schedule(context, settingsState.reminderHour, settingsState.reminderMinute)
+                                    com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.reminder_activated_toast))
+                                }
                             } else {
-                                com.ferlagod.rocinante.workers.ReminderManager.schedule(context, settingsState.reminderHour, settingsState.reminderMinute)
-                                com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.reminder_activated_toast))
+                                com.ferlagod.rocinante.workers.ReminderManager.cancel(context)
+                                com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.notifications_disabled_toast))
                             }
-                        } else {
-                            com.ferlagod.rocinante.workers.ReminderManager.cancel(context)
-                            com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.notifications_disabled_toast))
                         }
-                    }
-                )
+                    )
+                }
             }
-            item { Divider() }
 
-            // Behavior Section
+            // Comportamiento
             item {
-                SettingsSectionTitle(stringResource(R.string.settings_behavior))
-            }
-            item {
-                SettingsSwitch(
-                    title = stringResource(R.string.settings_open_links),
-                    subtitle = stringResource(R.string.settings_open_links_desc),
-                    checked = settingsState.openLinksExternally,
-                    onCheckedChange = { viewModel.setOpenLinksExternally(it) }
-                )
-            }
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_clear_cache),
-                    subtitle = stringResource(settings_clear_cache_desc),
-                    onClick = {
-                        context.imageLoader.diskCache?.clear()
-                        context.imageLoader.memoryCache?.clear()
-                        com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.settings_cache_cleared))
-                    }
-                )
-            }
-            item { Divider() }
-
-            // About Section
-            item {
-                SettingsSectionTitle(stringResource(R.string.settings_about))
-            }
-            item {
-                val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                SettingsItem(
-                    title = stringResource(settings_version),
-                    subtitle = "${packageInfo.versionName} (${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(packageInfo)})",
-                    onClick = null
-                )
-            }
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_developer),
-                    subtitle = "ferlagod",
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.ferlagod.eu/"))
-                        context.startActivity(intent)
-                    }
-                )
-            }
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_website),
-                    subtitle = "rocinante-app.eu",
-                    icon = Icons.Filled.Language,
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://rocinante-app.eu/"))
-                        context.startActivity(intent)
-                    }
-                )
-            }
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_rate),
-                    subtitle = stringResource(R.string.settings_rate_desc),
-                    icon = Icons.Filled.Star,
-                    onClick = {
-                        // Se abre la ficha de Google Play; si no está instalada, la web de Play
-                        val pkg = "com.ferlagod.rocinante"
-                        try {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
-                                    .setPackage("com.android.vending")
-                            )
-                        } catch (_: android.content.ActivityNotFoundException) {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))
-                            )
+                SettingsGroup(stringResource(R.string.settings_behavior)) {
+                    SettingsSwitch(
+                        title = stringResource(R.string.settings_open_links),
+                        subtitle = stringResource(R.string.settings_open_links_desc),
+                        icon = Icons.AutoMirrored.Outlined.OpenInNew,
+                        checked = settingsState.openLinksExternally,
+                        onCheckedChange = { viewModel.setOpenLinksExternally(it) }
+                    )
+                    SettingsItem(
+                        title = stringResource(R.string.settings_clear_cache),
+                        subtitle = stringResource(settings_clear_cache_desc),
+                        icon = Icons.Outlined.CleaningServices,
+                        onClick = {
+                            context.imageLoader.diskCache?.clear()
+                            context.imageLoader.memoryCache?.clear()
+                            com.ferlagod.rocinante.ui.components.AppMessages.show(context, context.getString(R.string.settings_cache_cleared))
                         }
-                    }
-                )
+                    )
+                }
             }
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_donate),
-                    icon = ImageVector.vectorResource(R.drawable.ic_liberapay),
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://liberapay.com/ferlagod./"))
-                        context.startActivity(intent)
-                    }
-                )
-            }
-            item { Divider() }
 
-            // Account Section
+            // Acerca de
             item {
-                SettingsSectionTitle(stringResource(R.string.settings_account))
+                SettingsGroup(stringResource(R.string.settings_about)) {
+                    val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                    SettingsItem(
+                        title = stringResource(settings_version),
+                        subtitle = "${packageInfo.versionName} (${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(packageInfo)})",
+                        icon = Icons.Outlined.Info,
+                        onClick = null
+                    )
+                    SettingsItem(
+                        title = stringResource(R.string.settings_developer),
+                        subtitle = "ferlagod",
+                        icon = Icons.Outlined.Person,
+                        onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.ferlagod.eu/")))
+                        }
+                    )
+                    SettingsItem(
+                        title = stringResource(R.string.settings_website),
+                        subtitle = "rocinante-app.eu",
+                        icon = Icons.Outlined.Language,
+                        onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://rocinante-app.eu/")))
+                        }
+                    )
+                    SettingsItem(
+                        title = stringResource(R.string.settings_rate),
+                        subtitle = stringResource(R.string.settings_rate_desc),
+                        icon = Icons.Outlined.StarOutline,
+                        onClick = {
+                            // Se abre la ficha de Google Play; si no está instalada, la web de Play
+                            val pkg = "com.ferlagod.rocinante"
+                            try {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
+                                        .setPackage("com.android.vending")
+                                )
+                            } catch (_: android.content.ActivityNotFoundException) {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))
+                                )
+                            }
+                        }
+                    )
+                    SettingsItem(
+                        title = stringResource(R.string.settings_donate),
+                        icon = ImageVector.vectorResource(R.drawable.ic_liberapay),
+                        onClick = {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://liberapay.com/ferlagod./")))
+                        }
+                    )
+                }
             }
+
+            // Cuenta
             item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_logout),
-                    subtitle = stringResource(R.string.settings_logout_desc),
-                    titleColor = MaterialTheme.colorScheme.error,
-                    onClick = { showLogoutDialog = true }
-                )
+                SettingsGroup(stringResource(R.string.settings_account)) {
+                    SettingsItem(
+                        title = stringResource(R.string.settings_logout),
+                        subtitle = stringResource(R.string.settings_logout_desc),
+                        icon = Icons.AutoMirrored.Outlined.Logout,
+                        titleColor = MaterialTheme.colorScheme.error,
+                        iconTint = MaterialTheme.colorScheme.error,
+                        onClick = { showLogoutDialog = true }
+                    )
+                }
             }
         }
     }
@@ -368,6 +366,29 @@ fun SettingsScreen(
 }
 
 /**
+ * Sección de ajustes: un título y, debajo, sus filas dentro de una tarjeta redondeada.
+ *
+ * @param title Título de la sección.
+ * @param content Filas de la sección.
+ */
+@Composable
+fun SettingsGroup(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column {
+        SettingsSectionTitle(title)
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(vertical = 4.dp), content = content)
+        }
+    }
+}
+
+/**
  * Componente visual que muestra un título de sección dentro de la pantalla de ajustes.
  * @param title Texto del título a mostrar.
  */
@@ -378,63 +399,79 @@ fun SettingsSectionTitle(title: String) {
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
     )
 }
 
 /**
+ * Icono de la columna izquierda de una fila de ajustes.
+ */
+@Composable
+private fun SettingsIcon(icon: ImageVector, tint: Color) {
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(24.dp)
+    )
+    Spacer(modifier = Modifier.width(16.dp))
+}
+
+/**
+ * Título y subtítulo de una fila de ajustes.
+ */
+@Composable
+private fun RowScope.SettingsTexts(title: String, subtitle: String?, titleColor: Color) {
+    Column(modifier = Modifier.weight(1f)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = titleColor
+        )
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/**
  * Elemento de configuración genérico clicable con un icono, título, subtítulo y una acción opcional.
- * 
- * @param icon Icono principal a mostrar.
+ *
  * @param title Título principal del ajuste.
  * @param subtitle Descripción secundaria del ajuste.
- * @param onClick Acción a realizar al pulsar el elemento.
- * @param trailingContent Componente visual opcional a mostrar al final de la fila.
+ * @param icon Icono principal a mostrar.
+ * @param titleColor Color del título.
+ * @param iconTint Color del icono.
+ * @param onClick Acción a realizar al pulsar el elemento; sin ella la fila no es pulsable.
  */
 @Composable
 fun SettingsItem(
     title: String,
     subtitle: String? = null,
     icon: ImageVector? = null,
-    titleColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     onClick: (() -> Unit)?
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = titleColor
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        if (onClick != null && icon == null) {
+        if (icon != null) SettingsIcon(icon, iconTint)
+        SettingsTexts(title, subtitle, titleColor)
+        if (onClick != null) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(14.dp)
             )
         }
     }
@@ -443,9 +480,9 @@ fun SettingsItem(
 /**
  * Ajuste tipo interruptor (Switch) para opciones booleanas (ej. mostrar notificaciones).
  *
- * @param icon Icono principal.
  * @param title Título del ajuste.
  * @param subtitle Descripción del ajuste.
+ * @param icon Icono principal.
  * @param checked Estado actual del interruptor.
  * @param onCheckedChange Callback ejecutado cuando se cambia el estado.
  */
@@ -453,6 +490,7 @@ fun SettingsItem(
 fun SettingsSwitch(
     title: String,
     subtitle: String,
+    icon: ImageVector? = null,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
@@ -460,21 +498,12 @@ fun SettingsSwitch(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        if (icon != null) SettingsIcon(icon, MaterialTheme.colorScheme.onSurfaceVariant)
+        SettingsTexts(title, subtitle, MaterialTheme.colorScheme.onSurface)
+        Spacer(modifier = Modifier.width(12.dp))
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
@@ -487,51 +516,37 @@ fun SettingsSwitch(
 }
 
 /**
- * Selector de tema de la aplicación (Light, Dark, System).
- * Muestra tres botones para elegir la apariencia visual preferida.
+ * Selector de tema de la aplicación (Sistema, Claro, Oscuro) como botones segmentados.
  *
  * @param currentTheme Tema actualmente seleccionado.
  * @param onThemeSelected Callback al seleccionar un nuevo tema.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThemeSelector(
     currentTheme: ThemeMode,
     onThemeSelected: (ThemeMode) -> Unit
 ) {
-    Row(
+    val options = listOf(
+        ThemeMode.SYSTEM to R.string.settings_theme_system,
+        ThemeMode.LIGHT to R.string.settings_theme_light,
+        ThemeMode.DARK to R.string.settings_theme_dark
+    )
+    SingleChoiceSegmentedButtonRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        val options = listOf(
-            ThemeMode.SYSTEM to R.string.settings_theme_system,
-            ThemeMode.LIGHT to R.string.settings_theme_light,
-            ThemeMode.DARK to R.string.settings_theme_dark
-        )
-
-        options.forEach { (mode, textRes) ->
-            FilterChip(
+        options.forEachIndexed { index, (mode, textRes) ->
+            SegmentedButton(
                 selected = currentTheme == mode,
                 onClick = { onThemeSelected(mode) },
-                label = { Text(stringResource(textRes)) },
-                leadingIcon = if (currentTheme == mode) {
-                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                } else null
-            )
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size)
+            ) {
+                Text(stringResource(textRes), maxLines = 1)
+            }
         }
     }
-}
-
-/**
- * Separador visual estándar para listas de configuraciones.
- */
-@Composable
-fun Divider() {
-    androidx.compose.material3.HorizontalDivider(
-        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
-    )
 }
 
 /**
