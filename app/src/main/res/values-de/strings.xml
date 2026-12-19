@@ -264,6 +264,9 @@
     <string name="settings_version">Version</string>
     <string name="settings_donate">An den Entwickler spenden</string>
     <string name="settings_donate_desc">Unterstütze die Entwicklung von Rocinante</string>
+    <string name="settings_website">Webseite</string>
+    <string name="settings_rate">Auf Google Play bewerten</string>
+    <string name="settings_rate_desc">Wenn dir Rocinante gefällt, hilft eine Bewertung sehr</string>
     <string name="settings_account">Konto</string>
     <string name="settings_logout">Abmelden</string>
     <string name="settings_logout_desc">Du wirst abgemeldet</string>

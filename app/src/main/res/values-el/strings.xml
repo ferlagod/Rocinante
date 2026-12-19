@@ -264,6 +264,9 @@
     <string name="settings_version">Έκδοση</string>
     <string name="settings_donate">Δωρεά στον προγραμματιστή</string>
     <string name="settings_donate_desc">Υποστηρίξτε το Rocinante</string>
+    <string name="settings_website">Ιστότοπος</string>
+    <string name="settings_rate">Αξιολόγηση στο Google Play</string>
+    <string name="settings_rate_desc">Αν σας αρέσει το Rocinante, μια κριτική βοηθά πολύ</string>
     <string name="settings_account">Λογαριασμός</string>
     <string name="settings_logout">Αποσύνδεση</string>
     <string name="settings_logout_desc">Θα αποσυνδεθείτε</string>

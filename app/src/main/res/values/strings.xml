@@ -333,6 +333,9 @@
     <string name="settings_developer">Developer</string>
     <string name="settings_donate">Donate to the developer</string>
     <string name="settings_donate_desc">Support Rocinante\'s development on Liberapay</string>
+    <string name="settings_website">Website</string>
+    <string name="settings_rate">Rate on Google Play</string>
+    <string name="settings_rate_desc">If you enjoy Rocinante, a review helps a lot</string>
     <string name="settings_account">Account</string>
     <string name="settings_logout">Log out</string>
     <string name="settings_logout_desc">You will be logged out of your current account</string>

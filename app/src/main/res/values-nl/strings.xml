@@ -264,6 +264,9 @@
     <string name="settings_version">Versie</string>
     <string name="settings_donate">Doneren aan de ontwikkelaar</string>
     <string name="settings_donate_desc">Ondersteun Rocinante</string>
+    <string name="settings_website">Website</string>
+    <string name="settings_rate">Beoordelen op Google Play</string>
+    <string name="settings_rate_desc">Vind je Rocinante leuk? Een review helpt enorm</string>
     <string name="settings_account">Account</string>
     <string name="settings_logout">Uitloggen</string>
     <string name="settings_logout_desc">Je wordt uitgelogd</string>

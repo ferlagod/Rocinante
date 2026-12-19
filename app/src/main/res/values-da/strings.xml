@@ -328,6 +328,9 @@
     <string name="settings_developer">Udvikler</string>
     <string name="settings_donate">Donér til udvikleren</string>
     <string name="settings_donate_desc">Støt udviklingen af Rocinante på Liberapay</string>
+    <string name="settings_website">Hjemmeside</string>
+    <string name="settings_rate">Bedøm på Google Play</string>
+    <string name="settings_rate_desc">Hvis du kan lide Rocinante, hjælper en anmeldelse meget</string>
     <string name="settings_account">Konto</string>
     <string name="settings_logout">Log ud</string>
     <string name="settings_logout_desc">Du bliver logget ud af din nuværende konto</string>

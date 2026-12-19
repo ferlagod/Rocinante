@@ -47,6 +47,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -68,6 +69,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -280,8 +282,41 @@ fun SettingsScreen(
             }
             item {
                 SettingsItem(
+                    title = stringResource(R.string.settings_website),
+                    subtitle = "rocinante-app.eu",
+                    icon = Icons.Filled.Language,
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://rocinante-app.eu/"))
+                        context.startActivity(intent)
+                    }
+                )
+            }
+            item {
+                SettingsItem(
+                    title = stringResource(R.string.settings_rate),
+                    subtitle = stringResource(R.string.settings_rate_desc),
+                    icon = Icons.Filled.Star,
+                    onClick = {
+                        // Se abre la ficha de Google Play; si no está instalada, la web de Play
+                        val pkg = "com.ferlagod.rocinante"
+                        try {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
+                                    .setPackage("com.android.vending")
+                            )
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$pkg"))
+                            )
+                        }
+                    }
+                )
+            }
+            item {
+                SettingsItem(
                     title = stringResource(R.string.settings_donate),
                     subtitle = stringResource(R.string.settings_donate_desc),
+                    icon = ImageVector.vectorResource(R.drawable.ic_liberapay),
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://liberapay.com/ferlagod./"))
                         context.startActivity(intent)

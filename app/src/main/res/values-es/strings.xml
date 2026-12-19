@@ -331,6 +331,9 @@
     <string name="settings_developer">Desarrollador</string>
     <string name="settings_donate">Donar al desarrollador</string>
     <string name="settings_donate_desc">Apoya el desarrollo de Rocinante en Liberapay</string>
+    <string name="settings_website">Página web</string>
+    <string name="settings_rate">Valorar en Google Play</string>
+    <string name="settings_rate_desc">Si te gusta Rocinante, una reseña ayuda mucho</string>
     <string name="settings_account">Cuenta</string>
     <string name="settings_logout">Cerrar sesión</string>
     <string name="settings_logout_desc">Saldrás de tu cuenta actual</string>

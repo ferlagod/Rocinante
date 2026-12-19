@@ -274,6 +274,9 @@
     <string name="settings_version">Версія</string>
     <string name="settings_donate">Зробити пожертву</string>
     <string name="settings_donate_desc">Підтримати Rocinante</string>
+    <string name="settings_website">Вебсайт</string>
+    <string name="settings_rate">Оцінити в Google Play</string>
+    <string name="settings_rate_desc">Якщо вам подобається Rocinante, відгук дуже допоможе</string>
     <string name="settings_account">Акаунт</string>
     <string name="settings_logout">Вийти</string>
     <string name="settings_logout_desc">Ви вийдете з акаунту</string>

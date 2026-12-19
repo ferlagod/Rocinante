@@ -264,6 +264,9 @@
     <string name="settings_version">Version</string>
     <string name="settings_donate">Donera</string>
     <string name="settings_donate_desc">Stöd Rocinante</string>
+    <string name="settings_website">Webbplats</string>
+    <string name="settings_rate">Betygsätt på Google Play</string>
+    <string name="settings_rate_desc">Om du gillar Rocinante hjälper ett omdöme mycket</string>
     <string name="settings_account">Konto</string>
     <string name="settings_logout">Logga ut</string>
     <string name="settings_logout_desc">Du kommer att loggas ut</string>

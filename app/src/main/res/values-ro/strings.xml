@@ -269,6 +269,9 @@
     <string name="settings_version">Versiune</string>
     <string name="settings_donate">Donează</string>
     <string name="settings_donate_desc">Susține Rocinante</string>
+    <string name="settings_website">Site web</string>
+    <string name="settings_rate">Evaluează pe Google Play</string>
+    <string name="settings_rate_desc">Dacă îți place Rocinante, o recenzie ajută mult</string>
     <string name="settings_account">Cont</string>
     <string name="settings_logout">Deconectare</string>
     <string name="settings_logout_desc">Vei fi deconectat</string>

@@ -279,6 +279,9 @@
     <string name="settings_developer">Kehittäjä</string>
     <string name="settings_donate">Lahjoita kehittäjälle</string>
     <string name="settings_donate_desc">Tue Rocinanten kehitystä Liberapayssa</string>
+    <string name="settings_website">Verkkosivusto</string>
+    <string name="settings_rate">Arvioi Google Playssa</string>
+    <string name="settings_rate_desc">Jos pidät Rocinantesta, arvio auttaa paljon</string>
     <string name="settings_account">Tili</string>
     <string name="settings_logout">Kirjaudu ulos</string>
     <string name="settings_logout_desc">Sinut kirjataan ulos nykyiseltä tililtäsi</string>
