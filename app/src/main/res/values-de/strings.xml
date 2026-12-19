@@ -615,7 +615,14 @@ Suchfehler behoben: Der Fehler, der das Öffnen von Buchdetails nach einer Suche
     <string name="profile_reading_longest">Längstes Buch</string>
     <string name="profile_reading_shortest">Kürzestes Buch</string>
     <string name="profile_stats_summary_this_year">%1$d Bücher dieses Jahr · %2$s Seiten · Ø %3$d Seiten/Buch</string>
-    <string name="profile_stats_reads_breakdown">%1$d verschiedene Bücher · %2$d Re-Reads</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d verschiedenes Buch</item>
+        <item quantity="other">%d verschiedene Bücher</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d Re-Read</item>
+        <item quantity="other">%d Re-Reads</item>
+    </plurals>
     <string name="profile_stats_view_years">Jahre</string>
     <string name="profile_stats_view_months">Monate (%1$d)</string>
     <string name="profile_stats_filter_all_time">Gesamter Verlauf</string>
@@ -721,4 +728,5 @@ Suchfehler behoben: Der Fehler, der das Öffnen von Buchdetails nach einer Suche
     <string name="create_book_step_cover">Cover wird vorbereitet…</string>
     <string name="create_book_step_confirming">Bestätigung bei der Instanz…</string>
     <string name="create_book_step_shelving">Wird ins Regal gestellt…</string>
+    <string name="pages_short">%1$s S.</string>
 </resources>

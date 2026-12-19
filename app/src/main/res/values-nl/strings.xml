@@ -615,7 +615,14 @@ Zoekfix: De bug opgelost die het openen van boekdetails na het zoeken verhinderd
     <string name="profile_reading_longest">Langste boek</string>
     <string name="profile_reading_shortest">Kortste boek</string>
     <string name="profile_stats_summary_this_year">%1$d boeken dit jaar · %2$s pagina\'s · gem. %3$d pag./boek</string>
-    <string name="profile_stats_reads_breakdown">%1$d unieke boeken · %2$d herlezen</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d uniek boek</item>
+        <item quantity="other">%d unieke boeken</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d herlezing</item>
+        <item quantity="other">%d herlezingen</item>
+    </plurals>
     <string name="profile_stats_view_years">Jaren</string>
     <string name="profile_stats_view_months">Maanden (%1$d)</string>
     <string name="profile_stats_filter_all_time">Volledige geschiedenis</string>
@@ -720,4 +727,5 @@ Zoekfix: De bug opgelost die het openen van boekdetails na het zoeken verhinderd
     <string name="create_book_step_cover">Omslag voorbereiden…</string>
     <string name="create_book_step_confirming">Bevestigen bij de instantie…</string>
     <string name="create_book_step_shelving">Op de plank zetten…</string>
+    <string name="pages_short">%1$s blz.</string>
 </resources>

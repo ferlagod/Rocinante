@@ -87,6 +87,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.ferlagod.rocinante.R
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.ferlagod.rocinante.ui.components.AppTopBar
@@ -236,7 +238,7 @@ fun HomeScreen(
                 selected = uiState.selectedTab == 0,
                 onClick = { viewModel.selectTab(0) },
                 icon = { Icon(Icons.Default.Home, contentDescription = stringResource(R.string.nav_activity)) },
-                label = { Text(stringResource(R.string.nav_activity), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                label = { NavLabel(stringResource(R.string.nav_activity)) }
             )
             item(
                 selected = uiState.selectedTab == 1,
@@ -245,13 +247,13 @@ fun HomeScreen(
                     viewModel.selectTab(1)
                 },
                 icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = stringResource(R.string.nav_my_books)) },
-                label = { Text(stringResource(R.string.nav_my_books), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                label = { NavLabel(stringResource(R.string.nav_my_books)) }
             )
             item(
                 selected = uiState.selectedTab == 2,
                 onClick = { viewModel.selectTab(2) },
                 icon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.nav_search)) },
-                label = { Text(stringResource(R.string.nav_search), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                label = { NavLabel(stringResource(R.string.nav_search)) }
             )
             item(
                 selected = uiState.selectedTab == 3,
@@ -268,13 +270,13 @@ fun HomeScreen(
                         Icon(Icons.Default.Notifications, contentDescription = stringResource(R.string.nav_notifications))
                     }
                 },
-                label = { Text(stringResource(R.string.nav_notifications), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                label = { NavLabel(stringResource(R.string.nav_notifications)) }
             )
             item(
                 selected = uiState.selectedTab == 4,
                 onClick = { viewModel.selectTab(4) },
                 icon = { Icon(Icons.Default.Person, contentDescription = stringResource(R.string.nav_profile)) },
-                label = { Text(stringResource(R.string.nav_profile), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                label = { NavLabel(stringResource(R.string.nav_profile)) }
             )
         }
     ) {
@@ -3228,14 +3230,14 @@ private fun ProfileReadingExtremesCard(
                 ExtremeRowItem(
                     label = stringResource(R.string.profile_reading_longest),
                     book = longest.book,
-                    valueText = "${numberFormat.format(longest.pages)} págs."
+                    valueText = stringResource(R.string.pages_short, numberFormat.format(longest.pages))
                 )
             )
             add(
                 ExtremeRowItem(
                     label = stringResource(R.string.profile_reading_shortest),
                     book = shortest.book,
-                    valueText = "${numberFormat.format(shortest.pages)} págs."
+                    valueText = stringResource(R.string.pages_short, numberFormat.format(shortest.pages))
                 )
             )
         }
@@ -3385,7 +3387,7 @@ private fun YearInReviewDialog(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "📄 ${numberFormat.format(pagesCount)} págs.",
+                                text = "📄 " + stringResource(R.string.pages_short, numberFormat.format(pagesCount)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
@@ -3553,4 +3555,22 @@ private fun ProfileBookCoverRow(
             }
         }
     }
+}
+
+/**
+ * Etiqueta de la barra de navegación: si el texto no cabe («Notificaciones», «Benachrichtigungen»),
+ * se reduce la letra en lugar de cortarlo con puntos suspensivos.
+ */
+@Composable
+private fun NavLabel(text: String) {
+    val maxSize = androidx.compose.material3.LocalTextStyle.current.fontSize
+    Text(
+        text = text,
+        maxLines = 1,
+        softWrap = false,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+            minFontSize = 8.sp,
+            maxFontSize = if (maxSize.isSpecified) maxSize else 12.sp
+        )
+    )
 }

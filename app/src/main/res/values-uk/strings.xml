@@ -654,7 +654,18 @@
     <string name="profile_reading_longest">Найдовша книга</string>
     <string name="profile_reading_shortest">Найкоротша книга</string>
     <string name="profile_stats_summary_this_year">%1$d книг цього року · %2$s стор. · сер. %3$d стор./книгу</string>
-    <string name="profile_stats_reads_breakdown">%1$d унікальних книг · %2$d повторних читань</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d унікальна книга</item>
+        <item quantity="few">%d унікальні книги</item>
+        <item quantity="many">%d унікальних книг</item>
+        <item quantity="other">%d унікальної книги</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d повторне читання</item>
+        <item quantity="few">%d повторні читання</item>
+        <item quantity="many">%d повторних читань</item>
+        <item quantity="other">%d повторного читання</item>
+    </plurals>
     <string name="profile_stats_view_years">Роки</string>
     <string name="profile_stats_view_months">Місяці (%1$d)</string>
     <string name="profile_stats_filter_all_time">Весь час</string>
@@ -759,4 +770,5 @@
     <string name="create_book_step_cover">Готуємо обкладинку…</string>
     <string name="create_book_step_confirming">Підтверджуємо з інстанцією…</string>
     <string name="create_book_step_shelving">Додаємо на полицю…</string>
+    <string name="pages_short">%1$s с.</string>
 </resources>

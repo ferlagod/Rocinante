@@ -615,7 +615,16 @@ Correzione della ricerca: Risolto il bug che impediva l\'apertura dei dettagli d
     <string name="profile_reading_longest">Libro più lungo</string>
     <string name="profile_reading_shortest">Libro più corto</string>
     <string name="profile_stats_summary_this_year">%1$d libri quest\'anno · %2$s pagine · media di %3$d pag./libro</string>
-    <string name="profile_stats_reads_breakdown">%1$d libri unici · %2$d riletture</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d libro unico</item>
+        <item quantity="many">%d libri unici</item>
+        <item quantity="other">%d libri unici</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d rilettura</item>
+        <item quantity="many">%d riletture</item>
+        <item quantity="other">%d riletture</item>
+    </plurals>
     <string name="profile_stats_view_years">Anni</string>
     <string name="profile_stats_view_months">Mesi (%1$d)</string>
     <string name="profile_stats_filter_all_time">Tutta la cronologia</string>
@@ -721,4 +730,5 @@ Correzione della ricerca: Risolto il bug che impediva l\'apertura dei dettagli d
     <string name="create_book_step_cover">Preparazione della copertina…</string>
     <string name="create_book_step_confirming">Conferma con l\'istanza…</string>
     <string name="create_book_step_shelving">Aggiunta allo scaffale…</string>
+    <string name="pages_short">%1$s pag.</string>
 </resources>

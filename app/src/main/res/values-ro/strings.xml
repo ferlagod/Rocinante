@@ -639,7 +639,16 @@ Corectare căutare: S-a remediat eroarea care împiedica deschiderea detaliilor 
     <string name="profile_reading_longest">Cea mai lungă carte</string>
     <string name="profile_reading_shortest">Cea mai scurtă carte</string>
     <string name="profile_stats_summary_this_year">%1$d cărți anul acesta · %2$s pag. · medie de %3$d pag./carte</string>
-    <string name="profile_stats_reads_breakdown">%1$d cărți unice · %2$d relecturi</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d carte unică</item>
+        <item quantity="few">%d cărți unice</item>
+        <item quantity="other">%d de cărți unice</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d relectură</item>
+        <item quantity="few">%d relecturi</item>
+        <item quantity="other">%d de relecturi</item>
+    </plurals>
     <string name="profile_stats_view_years">Ani</string>
     <string name="profile_stats_view_months">Luni (%1$d)</string>
     <string name="profile_stats_filter_all_time">Toată perioada</string>
@@ -744,4 +753,5 @@ Corectare căutare: S-a remediat eroarea care împiedica deschiderea detaliilor 
     <string name="create_book_step_cover">Se pregătește coperta…</string>
     <string name="create_book_step_confirming">Se confirmă cu instanța…</string>
     <string name="create_book_step_shelving">Se adaugă pe raft…</string>
+    <string name="pages_short">%1$s pag.</string>
 </resources>

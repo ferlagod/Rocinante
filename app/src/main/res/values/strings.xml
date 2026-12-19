@@ -575,7 +575,14 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="profile_reading_longest">Longest book</string>
     <string name="profile_reading_shortest">Shortest book</string>
     <string name="profile_stats_summary_this_year">%1$d books this year · %2$s pages · avg %3$d pages/book</string>
-    <string name="profile_stats_reads_breakdown">%1$d unique books · %2$d re-reads</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d unique book</item>
+        <item quantity="other">%d unique books</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d re-read</item>
+        <item quantity="other">%d re-reads</item>
+    </plurals>
     <string name="profile_stats_view_years">Years</string>
     <string name="profile_stats_view_months">Months (%1$d)</string>
     <string name="profile_stats_filter_all_time">All time</string>
@@ -804,4 +811,5 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="login_error_username">Enter your username</string>
     <string name="login_username_hint">You can also type @user@instance</string>
     <string name="login_find_instance">Don\'t know your instance? See the list</string>
+    <string name="pages_short">%1$s pp.</string>
 </resources>

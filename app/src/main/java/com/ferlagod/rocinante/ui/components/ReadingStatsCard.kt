@@ -161,7 +161,8 @@ fun ReadingStatsCard(
                 value = numberFormat.format(stats.totalBooks),
                 label = stringResource(R.string.profile_stats_books),
                 subValue = if (stats.rereadsCount > 0) {
-                    stringResource(R.string.profile_stats_reads_breakdown, stats.uniqueBooksCount, stats.rereadsCount)
+                    pluralStringResource(R.plurals.profile_stats_unique_books, stats.uniqueBooksCount, stats.uniqueBooksCount) +
+                        "\n" + pluralStringResource(R.plurals.profile_stats_rereads, stats.rereadsCount, stats.rereadsCount)
                 } else null,
                 modifier = Modifier.weight(1f)
             )
@@ -174,7 +175,7 @@ fun ReadingStatsCard(
                     stringResource(R.string.profile_stats_this_year)
                 },
                 subValue = if (stats.pagesThisYear > 0) {
-                    "${numberFormat.format(stats.pagesThisYear)} págs."
+                    stringResource(R.string.pages_short, numberFormat.format(stats.pagesThisYear))
                 } else null,
                 modifier = Modifier.weight(1f)
             )
@@ -924,7 +925,7 @@ private fun StatCell(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }

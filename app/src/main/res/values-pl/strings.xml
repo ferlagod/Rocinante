@@ -654,7 +654,18 @@ Poprawka wyszukiwania: Naprawiono błąd uniemożliwiający otwarcie szczegół�
     <string name="profile_reading_longest">Najdłuższa książka</string>
     <string name="profile_reading_shortest">Najkrótsza książka</string>
     <string name="profile_stats_summary_this_year">%1$d książek w tym roku · %2$s str. · śr. %3$d str./książkę</string>
-    <string name="profile_stats_reads_breakdown">%1$d unikalnych książek · %2$d powtórnych lektur</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d unikalna książka</item>
+        <item quantity="few">%d unikalne książki</item>
+        <item quantity="many">%d unikalnych książek</item>
+        <item quantity="other">%d unikalnej książki</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d powtórna lektura</item>
+        <item quantity="few">%d powtórne lektury</item>
+        <item quantity="many">%d powtórnych lektur</item>
+        <item quantity="other">%d powtórnej lektury</item>
+    </plurals>
     <string name="profile_stats_view_years">Lata</string>
     <string name="profile_stats_view_months">Miesiące (%1$d)</string>
     <string name="profile_stats_filter_all_time">Cała historia</string>
@@ -759,4 +770,5 @@ Poprawka wyszukiwania: Naprawiono błąd uniemożliwiający otwarcie szczegół�
     <string name="create_book_step_cover">Przygotowywanie okładki…</string>
     <string name="create_book_step_confirming">Potwierdzanie z instancją…</string>
     <string name="create_book_step_shelving">Dodawanie na półkę…</string>
+    <string name="pages_short">%1$s str.</string>
 </resources>

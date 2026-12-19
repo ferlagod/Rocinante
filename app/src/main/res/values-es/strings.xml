@@ -669,7 +669,16 @@ Corrección en búsquedas: Arreglado el fallo que impedía abrir los detalles de
     <string name="profile_reading_longest">Libro más largo</string>
     <string name="profile_reading_shortest">Libro más corto</string>
     <string name="profile_stats_summary_this_year">%1$d libros este año · %2$s págs. · media de %3$d págs./libro</string>
-    <string name="profile_stats_reads_breakdown">%1$d libros únicos · %2$d relecturas</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d libro único</item>
+        <item quantity="many">%d libros únicos</item>
+        <item quantity="other">%d libros únicos</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d relectura</item>
+        <item quantity="many">%d relecturas</item>
+        <item quantity="other">%d relecturas</item>
+    </plurals>
     <string name="profile_stats_view_years">Años</string>
     <string name="profile_stats_view_months">Meses (%1$d)</string>
     <string name="profile_stats_filter_all_time">Historial completo</string>
@@ -809,4 +818,5 @@ Corrección en búsquedas: Arreglado el fallo que impedía abrir los detalles de
     <string name="login_error_username">Escribe tu nombre de usuario</string>
     <string name="login_username_hint">También puedes escribir @usuario@instancia</string>
     <string name="login_find_instance">¿No sabes cuál es tu instancia? Ver la lista</string>
+    <string name="pages_short">%1$s págs.</string>
 </resources>

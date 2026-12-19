@@ -615,7 +615,16 @@ Correction de la recherche : Correction du bug qui empêchait d\'ouvrir les dét
     <string name="profile_reading_longest">Livre le plus long</string>
     <string name="profile_reading_shortest">Livre le plus court</string>
     <string name="profile_stats_summary_this_year">%1$d livres cette année · %2$s pages · moy. %3$d pages/livre</string>
-    <string name="profile_stats_reads_breakdown">%1$d livres uniques · %2$d relectures</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d livre unique</item>
+        <item quantity="many">%d livres uniques</item>
+        <item quantity="other">%d livres uniques</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d relecture</item>
+        <item quantity="many">%d relectures</item>
+        <item quantity="other">%d relectures</item>
+    </plurals>
     <string name="profile_stats_view_years">Années</string>
     <string name="profile_stats_view_months">Mois (%1$d)</string>
     <string name="profile_stats_filter_all_time">Tout l\'historique</string>
@@ -721,4 +730,5 @@ Correction de la recherche : Correction du bug qui empêchait d\'ouvrir les dét
     <string name="create_book_step_cover">Préparation de la couverture…</string>
     <string name="create_book_step_confirming">Confirmation auprès de l\'instance…</string>
     <string name="create_book_step_shelving">Ajout à l\'étagère…</string>
+    <string name="pages_short">%1$s p.</string>
 </resources>

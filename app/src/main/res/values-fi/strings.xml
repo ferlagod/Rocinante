@@ -616,7 +616,14 @@ Hakun korjaus: Korjattu virhe, joka esti kirjan tietojen avaamisen haun jälkeen
     <string name="profile_reading_longest">Pisin kirja</string>
     <string name="profile_reading_shortest">Lyhyin kirja</string>
     <string name="profile_stats_summary_this_year">%1$d kirjaa tänä vuonna · %2$s sivua · keskim. %3$d sivua/kirja</string>
-    <string name="profile_stats_reads_breakdown">%1$d eri kirjaa · %2$d uudelleenlukua</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d eri kirja</item>
+        <item quantity="other">%d eri kirjaa</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d uudelleenluku</item>
+        <item quantity="other">%d uudelleenlukua</item>
+    </plurals>
     <string name="profile_stats_view_years">Vuodet</string>
     <string name="profile_stats_view_months">Kuukaudet (%1$d)</string>
     <string name="profile_stats_filter_all_time">Koko historia</string>
@@ -721,4 +728,5 @@ Hakun korjaus: Korjattu virhe, joka esti kirjan tietojen avaamisen haun jälkeen
     <string name="create_book_step_cover">Valmistellaan kantta…</string>
     <string name="create_book_step_confirming">Vahvistetaan instanssin kanssa…</string>
     <string name="create_book_step_shelving">Lisätään hyllyyn…</string>
+    <string name="pages_short">%1$s s.</string>
 </resources>

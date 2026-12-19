@@ -652,7 +652,18 @@ Oprava vyhledávání: Byla opravena chyba, která bránila otevření podrobnos
     <string name="profile_reading_longest">Nejdelší kniha</string>
     <string name="profile_reading_shortest">Nejkratší kniha</string>
     <string name="profile_stats_summary_this_year">%1$d knih letos · %2$s str. · prům. %3$d str./kniha</string>
-    <string name="profile_stats_reads_breakdown">%1$d unikátních knih · %2$d znovupřečtení</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d unikátní kniha</item>
+        <item quantity="few">%d unikátní knihy</item>
+        <item quantity="many">%d unikátní knihy</item>
+        <item quantity="other">%d unikátních knih</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d znovupřečtení</item>
+        <item quantity="few">%d znovupřečtení</item>
+        <item quantity="many">%d znovupřečtení</item>
+        <item quantity="other">%d znovupřečtení</item>
+    </plurals>
     <string name="profile_stats_view_years">Roky</string>
     <string name="profile_stats_view_months">Měsíce (%1$d)</string>
     <string name="profile_stats_filter_all_time">Celá historie</string>
@@ -757,4 +768,5 @@ Oprava vyhledávání: Byla opravena chyba, která bránila otevření podrobnos
     <string name="create_book_step_cover">Připravuje se obálka…</string>
     <string name="create_book_step_confirming">Potvrzuje se s instancí…</string>
     <string name="create_book_step_shelving">Přidává se do police…</string>
+    <string name="pages_short">%1$s str.</string>
 </resources>

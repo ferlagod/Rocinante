@@ -615,7 +615,14 @@
     <string name="profile_reading_longest">Μεγαλύτερο βιβλίο</string>
     <string name="profile_reading_shortest">Μικρότερο βιβλίο</string>
     <string name="profile_stats_summary_this_year">%1$d βιβλία φέτος · %2$s σελ. · μ.ό. %3$d σελ./βιβλίο</string>
-    <string name="profile_stats_reads_breakdown">%1$d μοναδικά βιβλία · %2$d επανεξετάσεις</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d μοναδικό βιβλίο</item>
+        <item quantity="other">%d μοναδικά βιβλία</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d επανανάγνωση</item>
+        <item quantity="other">%d επαναναγνώσεις</item>
+    </plurals>
     <string name="profile_stats_view_years">Έτη</string>
     <string name="profile_stats_view_months">Μήνες (%1$d)</string>
     <string name="profile_stats_filter_all_time">Όλο το ιστορικό</string>
@@ -720,4 +727,5 @@
     <string name="create_book_step_cover">Προετοιμασία εξωφύλλου…</string>
     <string name="create_book_step_confirming">Επιβεβαίωση με το instance…</string>
     <string name="create_book_step_shelving">Προσθήκη στο ράφι…</string>
+    <string name="pages_short">%1$s σελ.</string>
 </resources>

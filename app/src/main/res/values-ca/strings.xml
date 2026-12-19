@@ -615,7 +615,16 @@ Correcció en cerques: S\'ha arreglat l\'error que impedia obrir els detalls d\'
     <string name="profile_reading_longest">Llibre més llarg</string>
     <string name="profile_reading_shortest">Llibre més curt</string>
     <string name="profile_stats_summary_this_year">%1$d llibres aquest any · %2$s pàgs. · mitjana de %3$d pàgs./llibre</string>
-    <string name="profile_stats_reads_breakdown">%1$d llibres únics · %2$d relectures</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d llibre únic</item>
+        <item quantity="many">%d llibres únics</item>
+        <item quantity="other">%d llibres únics</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d relectura</item>
+        <item quantity="many">%d relectures</item>
+        <item quantity="other">%d relectures</item>
+    </plurals>
     <string name="profile_stats_view_years">Anys</string>
     <string name="profile_stats_view_months">Mesos (%1$d)</string>
     <string name="profile_stats_filter_all_time">Historial complet</string>
@@ -721,4 +730,5 @@ Correcció en cerques: S\'ha arreglat l\'error que impedia obrir els detalls d\'
     <string name="create_book_step_cover">Preparant la coberta…</string>
     <string name="create_book_step_confirming">Confirmant amb la instància…</string>
     <string name="create_book_step_shelving">Posant-lo a la prestatgeria…</string>
+    <string name="pages_short">%1$s pàg.</string>
 </resources>

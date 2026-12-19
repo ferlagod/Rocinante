@@ -615,7 +615,14 @@ Sökfix: Fixade felet som hindrade öppningen av bokdetaljer efter sökning.</st
     <string name="profile_reading_longest">Längsta boken</string>
     <string name="profile_reading_shortest">Kortaste boken</string>
     <string name="profile_stats_summary_this_year">%1$d böcker i år · %2$s sidor · snitt %3$d sidor/bok</string>
-    <string name="profile_stats_reads_breakdown">%1$d unika böcker · %2$d omläsningar</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d unik bok</item>
+        <item quantity="other">%d unika böcker</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d omläsning</item>
+        <item quantity="other">%d omläsningar</item>
+    </plurals>
     <string name="profile_stats_view_years">År</string>
     <string name="profile_stats_view_months">Månader (%1$d)</string>
     <string name="profile_stats_filter_all_time">Hela historiken</string>
@@ -720,4 +727,5 @@ Sökfix: Fixade felet som hindrade öppningen av bokdetaljer efter sökning.</st
     <string name="create_book_step_cover">Förbereder omslaget…</string>
     <string name="create_book_step_confirming">Bekräftar med instansen…</string>
     <string name="create_book_step_shelving">Lägger den på hyllan…</string>
+    <string name="pages_short">%1$s s.</string>
 </resources>

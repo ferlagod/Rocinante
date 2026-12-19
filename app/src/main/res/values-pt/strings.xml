@@ -615,7 +615,16 @@ Correção na pesquisa: Corrigido o erro que impedia a abertura dos detalhes de 
     <string name="profile_reading_longest">Livro mais longo</string>
     <string name="profile_reading_shortest">Livro mais curto</string>
     <string name="profile_stats_summary_this_year">%1$d livros este ano · %2$s págs. · média de %3$d págs./livro</string>
-    <string name="profile_stats_reads_breakdown">%1$d livros únicos · %2$d releituras</string>
+    <plurals name="profile_stats_unique_books">
+        <item quantity="one">%d livro único</item>
+        <item quantity="many">%d livros únicos</item>
+        <item quantity="other">%d livros únicos</item>
+    </plurals>
+    <plurals name="profile_stats_rereads">
+        <item quantity="one">%d releitura</item>
+        <item quantity="many">%d releituras</item>
+        <item quantity="other">%d releituras</item>
+    </plurals>
     <string name="profile_stats_view_years">Anos</string>
     <string name="profile_stats_view_months">Meses (%1$d)</string>
     <string name="profile_stats_filter_all_time">Histórico completo</string>
@@ -721,4 +730,5 @@ Correção na pesquisa: Corrigido o erro que impedia a abertura dos detalhes de 
     <string name="create_book_step_cover">A preparar a capa…</string>
     <string name="create_book_step_confirming">A confirmar com a instância…</string>
     <string name="create_book_step_shelving">A colocar na estante…</string>
+    <string name="pages_short">%1$s págs.</string>
 </resources>
