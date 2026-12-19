@@ -262,8 +262,7 @@
     <string name="settings_cache_cleared">Cache geleert</string>
     <string name="settings_about">Über</string>
     <string name="settings_version">Version</string>
-    <string name="settings_donate">An den Entwickler spenden</string>
-    <string name="settings_donate_desc">Unterstütze die Entwicklung von Rocinante</string>
+    <string name="settings_donate">Spenden</string>
     <string name="settings_website">Webseite</string>
     <string name="settings_rate">Auf Google Play bewerten</string>
     <string name="settings_rate_desc">Wenn dir Rocinante gefällt, hilft eine Bewertung sehr</string>

@@ -272,8 +272,7 @@
     <string name="settings_cache_cleared">Mezipaměť vymazána</string>
     <string name="settings_about">O aplikaci</string>
     <string name="settings_version">Verze</string>
-    <string name="settings_donate">Darovat vývojáři</string>
-    <string name="settings_donate_desc">Podpořte vývoj Rocinante</string>
+    <string name="settings_donate">Darovat</string>
     <string name="settings_website">Webové stránky</string>
     <string name="settings_rate">Ohodnotit na Google Play</string>
     <string name="settings_rate_desc">Pokud se vám Rocinante líbí, recenze hodně pomůže</string>

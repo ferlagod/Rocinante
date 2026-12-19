@@ -262,8 +262,7 @@
     <string name="settings_cache_cleared">Cache gewist</string>
     <string name="settings_about">Over</string>
     <string name="settings_version">Versie</string>
-    <string name="settings_donate">Doneren aan de ontwikkelaar</string>
-    <string name="settings_donate_desc">Ondersteun Rocinante</string>
+    <string name="settings_donate">Doneren</string>
     <string name="settings_website">Website</string>
     <string name="settings_rate">Beoordelen op Google Play</string>
     <string name="settings_rate_desc">Vind je Rocinante leuk? Een review helpt enorm</string>

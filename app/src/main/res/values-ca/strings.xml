@@ -262,8 +262,7 @@
     <string name="settings_cache_cleared">Memòria cau netejada</string>
     <string name="settings_about">Quant a</string>
     <string name="settings_version">Versió</string>
-    <string name="settings_donate">Donar al desenvolupador</string>
-    <string name="settings_donate_desc">Dona suport a Rocinante a Liberapay</string>
+    <string name="settings_donate">Donar</string>
     <string name="settings_website">Pàgina web</string>
     <string name="settings_rate">Valora a Google Play</string>
     <string name="settings_rate_desc">Si t\'agrada Rocinante, una ressenya ajuda molt</string>

@@ -315,7 +315,6 @@ fun SettingsScreen(
             item {
                 SettingsItem(
                     title = stringResource(R.string.settings_donate),
-                    subtitle = stringResource(R.string.settings_donate_desc),
                     icon = ImageVector.vectorResource(R.drawable.ic_liberapay),
                     onClick = {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://liberapay.com/ferlagod./"))
@@ -412,9 +411,7 @@ fun SettingsItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .size(24.dp)
-                    .padding(end = 16.dp)
+                modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
         }

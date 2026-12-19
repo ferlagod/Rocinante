@@ -262,8 +262,7 @@
     <string name="settings_cache_cleared">Η προσωρινή μνήμη καθαρίστηκε</string>
     <string name="settings_about">Πληροφορίες</string>
     <string name="settings_version">Έκδοση</string>
-    <string name="settings_donate">Δωρεά στον προγραμματιστή</string>
-    <string name="settings_donate_desc">Υποστηρίξτε το Rocinante</string>
+    <string name="settings_donate">Δωρεά</string>
     <string name="settings_website">Ιστότοπος</string>
     <string name="settings_rate">Αξιολόγηση στο Google Play</string>
     <string name="settings_rate_desc">Αν σας αρέσει το Rocinante, μια κριτική βοηθά πολύ</string>

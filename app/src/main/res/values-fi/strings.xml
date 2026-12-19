@@ -277,8 +277,7 @@
     <string name="settings_about">Tietoja</string>
     <string name="settings_version">Versio</string>
     <string name="settings_developer">Kehittäjä</string>
-    <string name="settings_donate">Lahjoita kehittäjälle</string>
-    <string name="settings_donate_desc">Tue Rocinanten kehitystä Liberapayssa</string>
+    <string name="settings_donate">Lahjoita</string>
     <string name="settings_website">Verkkosivusto</string>
     <string name="settings_rate">Arvioi Google Playssa</string>
     <string name="settings_rate_desc">Jos pidät Rocinantesta, arvio auttaa paljon</string>
