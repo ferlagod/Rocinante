@@ -3331,7 +3331,7 @@ private fun YearInReviewDialog(
 ) {
     val numberFormat = remember { java.text.NumberFormat.getIntegerInstance() }
     val topAuthorText = stats.topAuthors.firstOrNull()?.let {
-        stringResource(R.string.profile_stats_share_top_author, it.name, it.count)
+        stringResource(R.string.profile_stats_share_top_author, it.name, pluralStringResource(R.plurals.series_books_count, it.count, it.count))
     } ?: ""
     val topRatedText = stats.fastestRead?.let {
         stringResource(

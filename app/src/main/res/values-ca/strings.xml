@@ -614,7 +614,6 @@ Correcció en cerques: S\'ha arreglat l\'error que impedia obrir els detalls d\'
     <string name="profile_reading_slowest">Va costar més</string>
     <string name="profile_reading_longest">Llibre més llarg</string>
     <string name="profile_reading_shortest">Llibre més curt</string>
-    <string name="profile_stats_summary_this_year">%1$d llibres aquest any · %2$s pàgs. · mitjana de %3$d pàgs./llibre</string>
     <plurals name="profile_stats_unique_books">
         <item quantity="one">%d llibre únic</item>
         <item quantity="many">%d llibres únics</item>
@@ -636,7 +635,7 @@ Correcció en cerques: S\'ha arreglat l\'error que impedia obrir els detalls d\'
     <string name="profile_stats_reading_pace">Ritme de lectura</string>
     <string name="profile_stats_pages_per_book">~%1$d pàg./llibre</string>
     <string name="profile_stats_share_content">📚 Resum de lectura (%1$s)\n\n• Llibres llegits: %2$d (%3$s pàgines)\n• Ritme mitjà: %4$s dies/llibre (~%5$d pàgs./llibre)%6$s%7$s\n\n— Compartit des de Rocinante</string>
-    <string name="profile_stats_share_top_author">\n• Autor/a més llegit/da: %1$s (%2$d llibres)</string>
+    <string name="profile_stats_share_top_author">\n• Autor/a més llegit/da: %1$s (%2$s)</string>
     <string name="profile_stats_share_top_rated">\n• Millor valorat: %1$s (★ %2$s)</string>
     <string name="profile_stats_month_chart_desc">Llibres llegits el %1$d: %2$s</string>
     <string name="changelog_text_v1_2_4">Novetats\n• Perfil interactiu: Toca les gràfiques per veure llistes, nova estadística «Extrems de lectura» i correcció ràpida de dades.\n• Progrés intel·ligent: Barres de progrés en targetes, estimació de dies restants i actualització instantània.\n• Prestatgeries i favorits: Crea prestatgeries pròpies, icona de cor per a favorits i càrrega immediata des de memòria cau.\n• Fitxa del llibre: Llisca per canviar de pestanya, toca per copiar dades, biografies d\'autors i nous enllaços.\n• Rendiment: Precàrrega instantània d\'estadístiques, memòria de desplaçament restaurada, menys peticions i dates corregides.</string>
@@ -731,4 +730,6 @@ Correcció en cerques: S\'ha arreglat l\'error que impedia obrir els detalls d\'
     <string name="create_book_step_confirming">Confirmant amb la instància…</string>
     <string name="create_book_step_shelving">Posant-lo a la prestatgeria…</string>
     <string name="pages_short">%1$s pàg.</string>
+    <string name="search_empty_title">Cerca un llibre</string>
+    <string name="search_empty_body">Escriu el títol, l\'autor o l\'ISBN.</string>
 </resources>

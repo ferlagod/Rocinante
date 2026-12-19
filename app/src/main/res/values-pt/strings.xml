@@ -614,7 +614,6 @@ Correção na pesquisa: Corrigido o erro que impedia a abertura dos detalhes de 
     <string name="profile_reading_slowest">Demorou mais tempo</string>
     <string name="profile_reading_longest">Livro mais longo</string>
     <string name="profile_reading_shortest">Livro mais curto</string>
-    <string name="profile_stats_summary_this_year">%1$d livros este ano · %2$s págs. · média de %3$d págs./livro</string>
     <plurals name="profile_stats_unique_books">
         <item quantity="one">%d livro único</item>
         <item quantity="many">%d livros únicos</item>
@@ -636,7 +635,7 @@ Correção na pesquisa: Corrigido o erro que impedia a abertura dos detalhes de 
     <string name="profile_stats_reading_pace">Ritmo de leitura</string>
     <string name="profile_stats_pages_per_book">~%1$d págs./livro</string>
     <string name="profile_stats_share_content">📚 Resumo de leitura (%1$s)\n\n• Livros lidos: %2$d (%3$s páginas)\n• Ritmo médio: %4$s dias/livro (~%5$d págs./livro)%6$s%7$s\n\n— Compartilhado via Rocinante</string>
-    <string name="profile_stats_share_top_author">\n• Autor(a) mais lido(a): %1$s (%2$d livros)</string>
+    <string name="profile_stats_share_top_author">\n• Autor(a) mais lido(a): %1$s (%2$s)</string>
     <string name="profile_stats_share_top_rated">\n• Melhor avaliado: %1$s (★ %2$s)</string>
     <string name="profile_stats_month_chart_desc">Livros lidos em %1$d: %2$s</string>
     <string name="changelog_text_v1_2_4">Novidades\n• Perfil interativo: Toque nos gráficos para ver listas, nova estatística «Extremos de leitura» e correção rápida de dados.\n• Progresso inteligente: Barras de progresso em cartões, estimativa de dias restantes e atualização instantânea.\n• Estantes e favoritos: Crie suas próprias estantes, ícone de coração para favoritos e carregamento imediato do cache.\n• Detalhes do livro: Deslize para mudar de guia, toque para copiar dados, biografias de autores e novos links.\n• Desempenho: Pré-carregamento instantâneo de estatísticas, memória de rolagem restaurada, menos solicitações e datas corrigidas.</string>
@@ -731,4 +730,6 @@ Correção na pesquisa: Corrigido o erro que impedia a abertura dos detalhes de 
     <string name="create_book_step_confirming">A confirmar com a instância…</string>
     <string name="create_book_step_shelving">A colocar na estante…</string>
     <string name="pages_short">%1$s págs.</string>
+    <string name="search_empty_title">Procure um livro</string>
+    <string name="search_empty_body">Escreva o título, o autor ou o ISBN.</string>
 </resources>

@@ -653,7 +653,6 @@ Poprawka wyszukiwania: Naprawiono błąd uniemożliwiający otwarcie szczegół�
     <string name="profile_reading_slowest">Zajęło najwięcej czasu</string>
     <string name="profile_reading_longest">Najdłuższa książka</string>
     <string name="profile_reading_shortest">Najkrótsza książka</string>
-    <string name="profile_stats_summary_this_year">%1$d książek w tym roku · %2$s str. · śr. %3$d str./książkę</string>
     <plurals name="profile_stats_unique_books">
         <item quantity="one">%d unikalna książka</item>
         <item quantity="few">%d unikalne książki</item>
@@ -677,7 +676,7 @@ Poprawka wyszukiwania: Naprawiono błąd uniemożliwiający otwarcie szczegół�
     <string name="profile_stats_reading_pace">Tempo czytania</string>
     <string name="profile_stats_pages_per_book">~%1$d str./książkę</string>
     <string name="profile_stats_share_content">📚 Podsumowanie czytania (%1$s)\n\n• Przeczytane książki: %2$d (%3$s stron)\n• Średnie tempo: %4$s dni/książkę (~%5$d str./książkę)%6$s%7$s\n\n— Udostępnione przez Rocinante</string>
-    <string name="profile_stats_share_top_author">\n• Najczęściej czytany autor: %1$s (%2$d książek)</string>
+    <string name="profile_stats_share_top_author">\n• Najczęściej czytany autor: %1$s (%2$s)</string>
     <string name="profile_stats_share_top_rated">\n• Najwyżej ocenione: %1$s (★ %2$s)</string>
     <string name="profile_stats_month_chart_desc">Przeczytane książki w %1$d: %2$s</string>
     <string name="changelog_text_v1_2_4">Nowości\n• Interaktywny profil: Dotknij wykresów, aby zobaczyć listy, nowe statystyki «Ekstrema czytelnicze» i szybkie naprawianie danych.\n• Inteligentny postęp: Paski postępu na kartach, szacowanie pozostałych dni i natychmiastowa aktualizacja.\n• Półki i ulubione: Twórz własne półki, ikona serca dla ulubionych i natychmiastowe ładowanie z pamięci podręcznej.\n• Szczegóły książki: Przesuń palcem, aby przełączać karty, dotknij, aby skopiować dane, biografie autorów i nowe linki.\n• Wydajność: Błyskawiczne wstępne ładowanie statystyk, przywrócona pamięć przewijania, mniej żądań i poprawione daty.</string>
@@ -771,4 +770,6 @@ Poprawka wyszukiwania: Naprawiono błąd uniemożliwiający otwarcie szczegół�
     <string name="create_book_step_confirming">Potwierdzanie z instancją…</string>
     <string name="create_book_step_shelving">Dodawanie na półkę…</string>
     <string name="pages_short">%1$s str.</string>
+    <string name="search_empty_title">Znajdź książkę</string>
+    <string name="search_empty_body">Wpisz tytuł, autora lub ISBN.</string>
 </resources>

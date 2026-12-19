@@ -614,7 +614,6 @@ Sökfix: Fixade felet som hindrade öppningen av bokdetaljer efter sökning.</st
     <string name="profile_reading_slowest">Tog längst tid</string>
     <string name="profile_reading_longest">Längsta boken</string>
     <string name="profile_reading_shortest">Kortaste boken</string>
-    <string name="profile_stats_summary_this_year">%1$d böcker i år · %2$s sidor · snitt %3$d sidor/bok</string>
     <plurals name="profile_stats_unique_books">
         <item quantity="one">%d unik bok</item>
         <item quantity="other">%d unika böcker</item>
@@ -634,7 +633,7 @@ Sökfix: Fixade felet som hindrade öppningen av bokdetaljer efter sökning.</st
     <string name="profile_stats_reading_pace">Lästakt</string>
     <string name="profile_stats_pages_per_book">~%1$d sidor/bok</string>
     <string name="profile_stats_share_content">📚 Lässammanfattning (%1$s)\n\n• Lästa böcker: %2$d (%3$s sidor)\n• Genomsnittlig takt: %4$s dagar/bok (~%5$d sidor/bok)%6$s%7$s\n\n— Delat via Rocinante</string>
-    <string name="profile_stats_share_top_author">\n• Mest lästa författare: %1$s (%2$d böcker)</string>
+    <string name="profile_stats_share_top_author">\n• Mest lästa författare: %1$s (%2$s)</string>
     <string name="profile_stats_share_top_rated">\n• Högst betygsatt: %1$s (★ %2$s)</string>
     <string name="profile_stats_month_chart_desc">Lästa böcker under %1$d: %2$s</string>
     <string name="changelog_text_v1_2_4">Nyheter\n• Interaktiv profil: Tryck på grafer för att se listor, ny statistik «Läs-extremer» och snabb datakorrigering.\n• Smart framsteg: Framstegsfält på kort, uppskattning av återstående dagar och omedelbar uppdatering.\n• Bokhyllor och favoriter: Skapa dina egna bokhyllor, hjärtikon för favoriter och omedelbar laddning från cache.\n• Bokdetaljer: Svep för att byta flikar, tryck för att kopiera data, författarbiografier och nya länkar.\n• Prestanda: Omedelbar förladdning av statistik, återställt rullningsminne, färre förfrågningar och korrigerade datum.</string>
@@ -728,4 +727,6 @@ Sökfix: Fixade felet som hindrade öppningen av bokdetaljer efter sökning.</st
     <string name="create_book_step_confirming">Bekräftar med instansen…</string>
     <string name="create_book_step_shelving">Lägger den på hyllan…</string>
     <string name="pages_short">%1$s s.</string>
+    <string name="search_empty_title">Hitta en bok</string>
+    <string name="search_empty_body">Skriv en titel, en författare eller ett ISBN.</string>
 </resources>

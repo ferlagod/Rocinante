@@ -614,7 +614,6 @@ Correction de la recherche : Correction du bug qui empêchait d\'ouvrir les dét
     <string name="profile_reading_slowest">A pris le plus de temps</string>
     <string name="profile_reading_longest">Livre le plus long</string>
     <string name="profile_reading_shortest">Livre le plus court</string>
-    <string name="profile_stats_summary_this_year">%1$d livres cette année · %2$s pages · moy. %3$d pages/livre</string>
     <plurals name="profile_stats_unique_books">
         <item quantity="one">%d livre unique</item>
         <item quantity="many">%d livres uniques</item>
@@ -636,7 +635,7 @@ Correction de la recherche : Correction du bug qui empêchait d\'ouvrir les dét
     <string name="profile_stats_reading_pace">Rythme de lecture</string>
     <string name="profile_stats_pages_per_book">~%1$d pages/livre</string>
     <string name="profile_stats_share_content">📚 Résumé de lecture (%1$s)\n\n• Livres lus : %2$d (%3$s pages)\n• Rythme moyen : %4$s jours/livre (~%5$d pages/livre)%6$s%7$s\n\n— Partagé via Rocinante</string>
-    <string name="profile_stats_share_top_author">\n• Auteur le plus lu : %1$s (%2$d livres)</string>
+    <string name="profile_stats_share_top_author">\n• Auteur le plus lu : %1$s (%2$s)</string>
     <string name="profile_stats_share_top_rated">\n• Mieux noté : %1$s (★ %2$s)</string>
     <string name="profile_stats_month_chart_desc">Livres lus en %1$d : %2$s</string>
     <string name="changelog_text_v1_2_4">Nouveautés\n• Profil interactif : Appuyez sur les graphiques pour voir les listes, nouvelle statistique « Extrêmes de lecture » et correction rapide des données.\n• Progrès intelligent : Barres de progression sur les cartes, estimation des jours restants et mise à jour instantanée.\n• Étagères et favoris : Créez vos propres étagères, icône en forme de cœur pour les favoris et chargement immédiat depuis le cache.\n• Détails du livre : Balayez pour changer d\'onglet, appuyez pour copier des données, biographies des auteurs et nouveaux liens.\n• Performances : Préchargement instantané des statistiques, mémoire de défilement restaurée, moins de requêtes et dates corrigées.</string>
@@ -731,4 +730,6 @@ Correction de la recherche : Correction du bug qui empêchait d\'ouvrir les dét
     <string name="create_book_step_confirming">Confirmation auprès de l\'instance…</string>
     <string name="create_book_step_shelving">Ajout à l\'étagère…</string>
     <string name="pages_short">%1$s p.</string>
+    <string name="search_empty_title">Cherchez un livre</string>
+    <string name="search_empty_body">Saisissez un titre, un auteur ou un ISBN.</string>
 </resources>

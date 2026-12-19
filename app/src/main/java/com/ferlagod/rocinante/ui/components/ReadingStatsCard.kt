@@ -190,32 +190,6 @@ fun ReadingStatsCard(
             )
         }
 
-        // Resumen detallado: «12 libros este año · 3.840 págs. · media de 320 págs./libro»
-        if (stats.booksThisYear > 0 && stats.pagesThisYear > 0 && stats.avgPagesPerBookThisYear != null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.profile_stats_summary_this_year,
-                        stats.booksThisYear,
-                        numberFormat.format(stats.pagesThisYear),
-                        stats.avgPagesPerBookThisYear.roundToInt()
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
         // Ritmo de lectura independiente del reto anual
         if (showReadingPace && stats.hasReadingDays) {
             HorizontalDivider()

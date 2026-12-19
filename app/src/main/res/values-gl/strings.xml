@@ -38,7 +38,7 @@
     <string name="post_success">Estado publicado con éxito</string>
     <string name="post_error">Erro ao publicar: %1$s</string>
     <string name="shelf_screen_title">Os meus libros</string>
-    <string name="shelf_screen_subtitle">Seleccionar o estante para ver o progreso.</string>
+    <string name="shelf_screen_subtitle">Escolle un estante para ver os teus libros.</string>
     <string name="shelf_back">Volver</string>
     <string name="shelf_empty">O estante está baleiro.</string>
     <string name="shelf_empty_hint">Busca un libro en «Buscar», ábreo e toca «Engadir a estante».</string>
@@ -616,7 +616,6 @@ Corrección en buscas: Arranxado o fallo que impedía abrir os detalles dun libr
     <string name="profile_reading_slowest">O que máis custou</string>
     <string name="profile_reading_longest">Libro máis longo</string>
     <string name="profile_reading_shortest">Libro máis curto</string>
-    <string name="profile_stats_summary_this_year">%1$d libros este ano · %2$s páxs. · media de %3$d páxs./libro</string>
     <plurals name="profile_stats_unique_books">
         <item quantity="one">%d libro único</item>
         <item quantity="other">%d libros únicos</item>
@@ -636,7 +635,7 @@ Corrección en buscas: Arranxado o fallo que impedía abrir os detalles dun libr
     <string name="profile_stats_reading_pace">Ritmo de lectura</string>
     <string name="profile_stats_pages_per_book">~%1$d páx./libro</string>
     <string name="profile_stats_share_content">📚 Resumo de lectura (%1$s)\n\n• Libros lidos: %2$d (%3$s páxinas)\n• Ritmo medio: %4$s días/libro (~%5$d páxs./libro)%6$s%7$s\n\n— Compartido desde Rocinante</string>
-    <string name="profile_stats_share_top_author">\n• Autor/a máis lido/a: %1$s (%2$d libros)</string>
+    <string name="profile_stats_share_top_author">\n• Autor/a máis lido/a: %1$s (%2$s)</string>
     <string name="profile_stats_share_top_rated">\n• Mellor valorado: %1$s (★ %2$s)</string>
     <string name="profile_stats_month_chart_desc">Libros lidos en %1$d: %2$s</string>
     <string name="changelog_text_v1_2_4">Novidades\n• Perfil interactivo: Toca as gráficas para ver listas, nova estatística «Extremos de lectura» e corrección rápida de datos.\n• Progreso intelixente: Barras de progreso en tarxetas, estimación de días restantes e actualización instantánea.\n• Andeis e favoritos: Crea andeis propios, icona de corazón para favoritos e carga inmediata desde caché.\n• Ficha do libro: Pasa o dedo para cambiar de pestana, toca para copiar datos, biografías de autores e novas ligazóns.\n• Rendemento: Precarga instantánea de estatísticas, memoria de desprazamento restaurada, menos peticións e datas corrixidas.</string>
@@ -731,4 +730,6 @@ Corrección en buscas: Arranxado o fallo que impedía abrir os detalles dun libr
     <string name="create_book_step_confirming">Confirmando coa instancia…</string>
     <string name="create_book_step_shelving">Poñéndoo no andel…</string>
     <string name="pages_short">%1$s páxs.</string>
+    <string name="search_empty_title">Busca un libro</string>
+    <string name="search_empty_body">Escribe o título, o autor ou o ISBN.</string>
 </resources>

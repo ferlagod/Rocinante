@@ -574,7 +574,6 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="profile_reading_slowest">Took the longest</string>
     <string name="profile_reading_longest">Longest book</string>
     <string name="profile_reading_shortest">Shortest book</string>
-    <string name="profile_stats_summary_this_year">%1$d books this year · %2$s pages · avg %3$d pages/book</string>
     <plurals name="profile_stats_unique_books">
         <item quantity="one">%d unique book</item>
         <item quantity="other">%d unique books</item>
@@ -594,7 +593,7 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="profile_stats_reading_pace">Reading pace</string>
     <string name="profile_stats_pages_per_book">~%1$d pages/book</string>
     <string name="profile_stats_share_content">📚 Reading summary (%1$s)\n\n• Books read: %2$d (%3$s pages)\n• Average pace: %4$s days/book (~%5$d pages/book)%6$s%7$s\n\n— Shared via Rocinante</string>
-    <string name="profile_stats_share_top_author">\n• Top author: %1$s (%2$d books)</string>
+    <string name="profile_stats_share_top_author">\n• Top author: %1$s (%2$s)</string>
     <string name="profile_stats_share_top_rated">\n• Top rated: %1$s (★ %2$s)</string>
     <string name="profile_stats_month_chart_desc">Books read in %1$d: %2$s</string>
     <string name="profile_stats_top_authors">Most read authors</string>
@@ -812,4 +811,6 @@ Search fix: Fixed the bug that prevented opening book details after searching.</
     <string name="login_username_hint">You can also type @user@instance</string>
     <string name="login_find_instance">Don\'t know your instance? See the list</string>
     <string name="pages_short">%1$s pp.</string>
+    <string name="search_empty_title">Find a book</string>
+    <string name="search_empty_body">Type a title, an author or an ISBN.</string>
 </resources>

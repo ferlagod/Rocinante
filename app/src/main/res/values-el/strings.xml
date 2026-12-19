@@ -614,7 +614,6 @@
     <string name="profile_reading_slowest">Πήρε τον περισσότερο χρόνο</string>
     <string name="profile_reading_longest">Μεγαλύτερο βιβλίο</string>
     <string name="profile_reading_shortest">Μικρότερο βιβλίο</string>
-    <string name="profile_stats_summary_this_year">%1$d βιβλία φέτος · %2$s σελ. · μ.ό. %3$d σελ./βιβλίο</string>
     <plurals name="profile_stats_unique_books">
         <item quantity="one">%d μοναδικό βιβλίο</item>
         <item quantity="other">%d μοναδικά βιβλία</item>
@@ -634,7 +633,7 @@
     <string name="profile_stats_reading_pace">Ρυθμός ανάγνωσης</string>
     <string name="profile_stats_pages_per_book">~%1$d σελ./βιβλίο</string>
     <string name="profile_stats_share_content">📚 Σύνοψη ανάγνωσης (%1$s)\n\n• Βιβλία που διαβάστηκαν: %2$d (%3$s σελίδες)\n• Μέσος ρυθμός: %4$s ημέρες/βιβλίο (~%5$d σελ./βιβλίο)%6$s%7$s\n\n— Κοινοποιήθηκε μέσω Rocinante</string>
-    <string name="profile_stats_share_top_author">\n• Κορυφαίος συγγραφέας: %1$s (%2$d βιβλία)</string>
+    <string name="profile_stats_share_top_author">\n• Κορυφαίος συγγραφέας: %1$s (%2$s)</string>
     <string name="profile_stats_share_top_rated">\n• Υψηλότερη βαθμολογία: %1$s (★ %2$s)</string>
     <string name="profile_stats_month_chart_desc">Βιβλία που διαβάστηκαν το %1$d: %2$s</string>
     <string name="changelog_text_v1_2_4">Τι νέο υπάρχει\n• Διαδραστικό προφίλ: Πατήστε στα γραφήματα για να δείτε λίστες, νέα στατιστικά «Ακραία ανάγνωση» και γρήγορη διόρθωση δεδομένων.\n• Έξυπνη πρόοδος: Μπάρες προόδου στις κάρτες, εκτίμηση υπολειπόμενων ημερών και άμεση ενημέρωση.\n• Ράφια και αγαπημένα: Δημιουργήστε τα δικά σας ράφια, εικονίδιο καρδιάς για τα αγαπημένα και άμεση φόρτωση από την προσωρινή μνήμη.\n• Λεπτομέρειες βιβλίου: Σύρετε για εναλλαγή καρτελών, πατήστε για αντιγραφή δεδομένων, βιογραφίες συγγραφέων και νέοι σύνδεσμοι.\n• Απόδοση: Άμεση προφόρτωση στατιστικών, επαναφορά μνήμης κύλισης, λιγότερα αιτήματα και διορθωμένες ημερομηνίες.</string>
@@ -728,4 +727,6 @@
     <string name="create_book_step_confirming">Επιβεβαίωση με το instance…</string>
     <string name="create_book_step_shelving">Προσθήκη στο ράφι…</string>
     <string name="pages_short">%1$s σελ.</string>
+    <string name="search_empty_title">Βρείτε ένα βιβλίο</string>
+    <string name="search_empty_body">Γράψτε τίτλο, συγγραφέα ή ISBN.</string>
 </resources>
