@@ -29,12 +29,15 @@ import org.junit.Test
  */
 class ShelfPagesTest {
 
-    /** Una estantería de [pages] páginas que, pasada la última, la repite como hace Django. */
-    private fun shelf(vararg pages: List<String>): Pair<suspend (Int) -> List<String>, () -> Int> {
+    /**
+     * Una estantería de [pages] páginas que, pasada la última, la repite como hace Django.
+     * Sin enlace a la siguiente, como cuando la página se raspa de la web.
+     */
+    private fun shelf(vararg pages: List<String>): Pair<suspend (Int) -> FavouriteShelf.IdsPage?, () -> Int> {
         var requests = 0
-        val fetch: suspend (Int) -> List<String> = { page ->
+        val fetch: suspend (Int) -> FavouriteShelf.IdsPage? = { page ->
             requests++
-            pages[minOf(page, pages.size) - 1]
+            FavouriteShelf.IdsPage(pages[minOf(page, pages.size) - 1], hasNext = null)
         }
         return fetch to { requests }
     }
@@ -60,5 +63,25 @@ class ShelfPagesTest {
         val (fetch, requests) = shelf(listOf("a"), listOf("b"), listOf("c"))
         FavouriteShelf.walkShelfPages(fetch) { ids -> "b" !in ids }
         assertEquals(2, requests())
+    }
+
+    @Test
+    fun `con enlace a la siguiente sigue aunque una página repita libros`() = runBlocking {
+        val pages = listOf(
+            FavouriteShelf.IdsPage(listOf("a", "b"), hasNext = true),
+            FavouriteShelf.IdsPage(listOf("a", "b"), hasNext = true),
+            FavouriteShelf.IdsPage(listOf("c"), hasNext = false)
+        )
+        val ids = FavouriteShelf.walkShelfPages({ page -> pages[page - 1] })
+        assertEquals(setOf("a", "b", "c"), ids)
+    }
+
+    @Test(expected = java.io.IOException::class)
+    fun `una página que no se puede leer no da la estantería por completa`() {
+        runBlocking {
+            FavouriteShelf.walkShelfPages({ page ->
+                if (page == 1) FavouriteShelf.IdsPage(listOf("a"), hasNext = true) else null
+            })
+        }
     }
 }

@@ -125,38 +125,56 @@ object FavouriteShelf {
     }
 
     /** Tope de páginas que se recorren de una estantería, por si alguna vez se enredan. */
-    private const val MAX_SHELF_PAGES = 20
+    private const val MAX_SHELF_PAGES = 1000
+
+    /**
+     * Una página de la estantería ya reducida a direcciones.
+     *
+     * @property ids Las direcciones (ya normalizadas) de los libros de la página.
+     * @property hasNext Lo que dice la instancia de si hay otra página; null si no lo dice.
+     */
+    internal data class IdsPage(val ids: List<String>, val hasNext: Boolean?)
 
     /**
      * Recorre las páginas de una estantería hasta que se acaban.
      *
-     * Que se acaben no quiere decir que llegue una vacía: el paginador de Django que usa
-     * BookWyrm responde a una página que no existe con la última, así que esperar a la vacía
-     * pedía siempre las [MAX_SHELF_PAGES] páginas. Se para en cuanto una página no trae ningún
-     * libro que no se hubiera visto ya.
+     * Que se acaben lo dice la instancia con el enlace a la página siguiente. Solo si no lo da
+     * (página raspada de la web) se deduce de que una página no traiga ningún libro nuevo: el
+     * paginador de Django que usa BookWyrm responde a una página que no existe con la última.
+     * Fiarse de eso con el `.json` cortaba la estantería a mitad cuando la instancia repetía
+     * libros entre páginas, que pasa si varios comparten fecha.
      *
-     * @param fetchPage Las direcciones (ya normalizadas) de los libros de una página.
+     * @param fetchPage La página pedida, o null si no se pudo leer.
      * @param onPage Recibe cada página con libros nuevos; si devuelve false, se deja de pedir.
      * @return Todas las direcciones vistas.
+     * @throws java.io.IOException si una página no se pudo leer: una lista a medias no debe
+     *   pasar por la estantería entera, ni guardarse como tal.
      */
     internal suspend fun walkShelfPages(
-        fetchPage: suspend (Int) -> List<String>,
+        fetchPage: suspend (Int) -> IdsPage?,
         onPage: (List<String>) -> Boolean = { true }
     ): Set<String> {
         val seen = mutableSetOf<String>()
         for (page in 1..MAX_SHELF_PAGES) {
-            val ids = fetchPage(page)
-            val fresh = ids.filter { it !in seen }
-            if (fresh.isEmpty()) break
+            val result = fetchPage(page)
+                ?: throw java.io.IOException("No se pudo leer la página $page de la estantería")
+            val fresh = result.ids.filter { it !in seen }
             seen += fresh
-            if (!onPage(fresh)) break
+            if (fresh.isNotEmpty() && !onPage(fresh)) break
+            val more = when {
+                result.ids.isEmpty() -> false
+                result.hasNext != null -> result.hasNext
+                else -> fresh.isNotEmpty()
+            }
+            if (!more) break
         }
         return seen
     }
 
     /**
      * Las direcciones normalizadas de los libros de una página de la estantería: del `.json`, o
-     * de la página web si la instancia no lo da (modo seguro de ActivityPub).
+     * de la página web si la instancia no lo da (modo seguro de ActivityPub). Cada página se
+     * reintenta; null si ni así se pudo leer.
      */
     private suspend fun shelfPageIds(
         api: BookWyrmApi,
@@ -164,17 +182,15 @@ object FavouriteShelf {
         username: String,
         identifier: String,
         page: Int
-    ): List<String> {
+    ): IdsPage? {
         val base = (if (instanceUrl.startsWith("http")) instanceUrl else "https://$instanceUrl")
             .trimEnd('/')
         val user = username.removePrefix("@").substringBefore("@").trim()
-        val items = try {
-            api.getShelfData("$base/user/$user/books/$identifier.json?page=$page").orderedItems.orEmpty()
-        } catch (e: Exception) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            BookWyrmScraper.scrapeShelfPage(api, "$base/user/$user/books/$identifier?page=$page", "$base/").orEmpty()
-        }
-        return items.mapNotNull { it.id }.map { BookWyrmScraper.canonicalBookUrl(it) }
+        val result = ShelfPaging.fetch(api, "$base/", user, identifier, page) ?: return null
+        return IdsPage(
+            ids = result.items.mapNotNull { it.id }.map { BookWyrmScraper.canonicalBookUrl(it) },
+            hasNext = result.hasNext
+        )
     }
 
     /**
