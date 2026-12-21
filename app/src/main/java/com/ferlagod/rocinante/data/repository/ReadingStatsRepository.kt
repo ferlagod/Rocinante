@@ -94,50 +94,35 @@ object ReadingStatsRepository {
             fun mergedWithCache(): List<ShelfBookItem> =
                 allFetchedBooks + cachedBooks.filter { it.id != null && it.id !in existingIds }
 
-            while (hasMore && page <= 100) {
-                val shelfJsonUrl = "${baseUrl}user/$cleanUser/books/read.json?page=$page"
-                // null = la página no se pudo leer (distinto de una página vacía, que es el final).
-                val pageItems: List<ShelfBookItem>? = try {
-                    val response = api.getShelfData(shelfJsonUrl)
-                    response.orderedItems ?: emptyList()
-                } catch (e: Exception) {
-                    if (e is CancellationException) throw e
-                    val fallbackJsonUrl = "${baseUrl}user/$cleanUser/shelf/read.json?page=$page"
-                    try {
-                        val response = api.getShelfData(fallbackJsonUrl)
-                        response.orderedItems ?: emptyList()
-                    } catch (e2: Exception) {
-                        if (e2 is CancellationException) throw e2
-                        val shelfHtmlUrl = "${baseUrl}user/$cleanUser/books/read?page=$page"
-                        BookWyrmScraper.scrapeShelfPage(api, shelfHtmlUrl, baseUrl)
-                    }
-                }
+            // El tope es solo una red de seguridad. Con 100 páginas, una estantería de más de
+            // mil libros no se recorría nunca entera.
+            while (hasMore && page <= 1000) {
+                // null = la página no se pudo leer ni reintentando (distinto de una página vacía,
+                // que es el final): se para sin dar la descarga por completa.
+                val result = ShelfPaging.fetch(api, baseUrl, cleanUser, "read", page, listOf("shelf"))
 
-                if (pageItems == null) {
+                if (result == null) {
                     hasMore = false
-                } else if (pageItems.isEmpty()) {
-                    hasMore = false
-                    complete = true
                 } else {
-                    val newItems = pageItems.filter { it.id == null || it.id !in existingIds }
-                    if (newItems.isEmpty()) {
-                        hasMore = false
-                        complete = true
-                    } else {
-                        newItems.forEach { it.id?.let { id -> existingIds.add(id) } }
-                        allFetchedBooks.addAll(newItems)
+                    val newItems = result.items.filter { it.id == null || it.id !in existingIds }
+                    newItems.forEach { it.id?.let { id -> existingIds.add(id) } }
+                    allFetchedBooks.addAll(newItems)
 
-                        // Primera página (lo más reciente): se avisa enseguida para que el año en
-                        // curso se vea al día, pero junto al resto del historial ya conocido.
-                        if (isFirstPage) {
-                            isFirstPage = false
-                            currentBooks = mergedWithCache()
-                            dataCache.saveShelfBooks("read", currentBooks)
-                            onProgress?.invoke(currentBooks, currentEnrichment)
-                        }
+                    // Primera página (lo más reciente): se avisa enseguida para que el año en
+                    // curso se vea al día, pero junto al resto del historial ya conocido.
+                    if (isFirstPage && newItems.isNotEmpty()) {
+                        isFirstPage = false
+                        currentBooks = mergedWithCache()
+                        dataCache.saveShelfBooks("read", currentBooks)
+                        onProgress?.invoke(currentBooks, currentEnrichment)
+                    }
 
+                    if (ShelfPaging.shouldContinue(result, newItems)) {
                         page++
                         delay(60) // Pausa respetuosa para evitar ráfagas de red
+                    } else {
+                        hasMore = false
+                        complete = true
                     }
                 }
             }

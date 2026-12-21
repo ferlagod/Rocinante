@@ -1058,25 +1058,21 @@ fun ShelfNativeDetailScreen(
             val cleanUser = username.removePrefix("@").substringBefore("@").trim()
             // Por /books/ y no por /shelf/: las cuatro de serie responden por las dos vías,
             // pero las propias del usuario solo por esta.
-            val shelfJsonUrl = "${baseUrl}user/$cleanUser/books/${shelf.slug}.json?page=$currentPage"
-
-            val fetchedItems = try {
-                val response = api.getShelfData(shelfJsonUrl)
-                response.orderedItems ?: emptyList()
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                val shelfHtmlUrl = "${baseUrl}user/$cleanUser/books/${shelf.slug}?page=$currentPage"
-                val scraped = com.ferlagod.rocinante.data.api.BookWyrmScraper.scrapeShelfPage(api, shelfHtmlUrl, baseUrl)
-                if (scraped == null && currentPage == 1 && books.isEmpty()) {
-                    throw e
-                }
-                scraped ?: emptyList()
+            val result = com.ferlagod.rocinante.data.repository.ShelfPaging.fetch(
+                api, baseUrl, cleanUser, shelf.slug, currentPage
+            )
+            if (result == null) {
+                // Una página que no se pudo leer ni reintentando no es el final de la estantería:
+                // tomarla por vacía daba por completa una lista a medias y la guardaba en caché.
+                // Se para aquí, sin tocar ni la pantalla ni la caché.
+                throw java.io.IOException("No se pudo leer la página $currentPage de ${shelf.slug}")
             }
+            val fetchedItems = result.items
 
             if (currentPage == 1) {
                 incoming = fetchedItems
-                // Con una sola página no se sabe todavía si hay más: lo dirá la siguiente.
-                hasMorePages = fetchedItems.isNotEmpty()
+                hasMorePages = com.ferlagod.rocinante.data.repository.ShelfPaging
+                    .shouldContinue(result, fetchedItems)
                 // Con una lista cacheada delante no se toca la pantalla: se sigue viendo
                 // entera mientras por detrás se recompone la nueva, y se cambia de golpe al
                 // terminar. Guardar aquí la primera página truncaría además esa caché (y con
@@ -1091,14 +1087,11 @@ fun ShelfNativeDetailScreen(
                 // para evitar repeticiones al re-ejecutarse el efecto.
                 val existingIds = incoming.mapNotNull { it.id }.toSet()
                 val newItems = fetchedItems.filter { it.id == null || it.id !in existingIds }
-                // Que se acabó la estantería no lo dice el tamaño de la página sino que ya no
-                // llegue nada nuevo. Pedida una página que no existe, la instancia devuelve la
-                // última otra vez; y como la última de esta estantería traía justo diez libros,
-                // «menos de diez es la última» no se cumplía nunca y se pedía la misma página
-                // una y otra vez. La estantería no llegaba a darse por completa, así que la
-                // lista nueva no llegaba a la pantalla y el relleno de datos por libro, que
-                // espera a que termine la paginación, no empezaba nunca.
-                hasMorePages = newItems.isNotEmpty()
+                // El final lo dice la instancia con el enlace a la página siguiente. Solo si no
+                // lo da (página raspada) se deduce de que ya no llegue nada nuevo: pedida una
+                // página que no existe, la instancia devuelve la última otra vez.
+                hasMorePages = com.ferlagod.rocinante.data.repository.ShelfPaging
+                    .shouldContinue(result, newItems)
                 incoming = incoming + newItems
                 if (!keepingCache) books = incoming
             }
@@ -1323,10 +1316,10 @@ fun ShelfNativeDetailScreen(
     // Cargamos todas las páginas de la estantería (son pocas y personales). Es necesario
     // para ordenar y enriquecer la estantería completa, ya que el .json ignora ?sort=.
     LaunchedEffect(hasMorePages, isPaginating, isLoading, isNetworkRefreshed, currentPage) {
-        // El tope es una red de seguridad, no un límite pensado: con diez o quince libros por
-        // página son miles, muy por encima de cualquier estantería, y evita que una respuesta
-        // rara de la instancia vuelva a dejar la app pidiendo páginas sin parar.
-        if (hasMorePages && !isPaginating && !isLoading && isNetworkRefreshed && currentPage < 200) {
+        // El tope es una red de seguridad, no un límite pensado: evita que una respuesta rara
+        // de la instancia deje la app pidiendo páginas sin parar. Con 200 se quedaban fuera
+        // estanterías de unos 2.000-3.000 libros, que las hay; con 1.000 son más de diez mil.
+        if (hasMorePages && !isPaginating && !isLoading && isNetworkRefreshed && currentPage < 1000) {
             currentPage++
         }
     }

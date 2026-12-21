@@ -272,7 +272,11 @@ data class ShelfPage(
     @SerializedName("orderedItems") val orderedItems: List<ShelfBookItem>?,
     // Cuántos libros hay en toda la estantería, no en esta página. Lo dice la cabecera, así
     // que saberlo no obliga a recorrerla entera.
-    @SerializedName("totalItems") val totalItems: Int? = null
+    @SerializedName("totalItems") val totalItems: Int? = null,
+    // Dirección de la página siguiente. BookWyrm la omite en la última, y es lo único fiable
+    // para saber que se ha llegado al final: pedida una página que no existe, devuelve la
+    // última otra vez, y una página puede repetir libros de otra sin ser la última.
+    @SerializedName("next") val next: com.google.gson.JsonElement? = null
 )
 
 data class ShelfBookItem(
