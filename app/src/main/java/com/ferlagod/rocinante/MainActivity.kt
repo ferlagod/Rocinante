@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -142,14 +143,20 @@ fun RocinanteApp() {
         showExitConfirmation = true
     }
 
-    val coroutineScope = rememberCoroutineScope()
     val settingsPreferences = remember { com.ferlagod.rocinante.data.local.SettingsPreferences(context) }
-    var showChangelog by remember { mutableStateOf(false) }
+    // Guardable: la versión se da por leída al enseñar el diálogo, así que al girar la pantalla
+    // ya no se volvería a abrir solo.
+    var showChangelog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        val prefs = settingsPreferences.settingsFlow.first()
-        if (prefs.lastChangelogVersion != com.ferlagod.rocinante.ui.components.Changelog.CURRENT_VERSION) {
-            showChangelog = true
+        val currentVersion = com.ferlagod.rocinante.ui.components.Changelog.CURRENT_VERSION
+        val lastVersion = settingsPreferences.settingsFlow.first().lastChangelogVersion
+        if (lastVersion != currentVersion) {
+            // A quien acaba de instalar la app no le dicen nada las novedades, y le taparían el
+            // inicio de sesión.
+            showChangelog = !isFreshInstall(context)
+            // Se apunta ya, y no al cerrar, para que no se repita si la app muere con él abierto.
+            settingsPreferences.setLastChangelogVersion(currentVersion)
         }
     }
 
@@ -157,14 +164,7 @@ fun RocinanteApp() {
     // desde el aviso de las notificaciones.
     if (showChangelog) {
         com.ferlagod.rocinante.ui.components.ChangelogDialog(
-            onDismiss = {
-                showChangelog = false
-                coroutineScope.launch {
-                    settingsPreferences.setLastChangelogVersion(
-                        com.ferlagod.rocinante.ui.components.Changelog.CURRENT_VERSION
-                    )
-                }
-            }
+            onDismiss = { showChangelog = false }
         )
     }
 
@@ -283,4 +283,12 @@ fun RocinanteApp() {
             }
         }
     }
+}
+
+/** Si la app está recién instalada y aún no se ha actualizado nunca. */
+private fun isFreshInstall(context: android.content.Context): Boolean = try {
+    val info = context.packageManager.getPackageInfo(context.packageName, 0)
+    info.firstInstallTime == info.lastUpdateTime
+} catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+    false
 }
