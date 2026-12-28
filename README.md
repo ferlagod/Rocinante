@@ -7,12 +7,14 @@
 **Un cliente Android moderno, libre y federado para BookWyrm**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Kotlin](https://img.shields.io/badge/Kotlin-1.9.0+-purple.svg)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2-purple.svg)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-4CAF50.svg)](https://developer.android.com/jetpack/compose)
 
 </div>
 
 Rocinante es una aplicación nativa para Android diseñada para conectarse a cualquier instancia de **[BookWyrm](https://joinbookwyrm.com/)**, la red social de lectura basada en ActivityPub. Con Rocinante, puedes llevar tu biblioteca a todas partes y actualizar tu progreso de lectura.
+
+Más información en **[rocinante-app.eu](https://rocinante-app.eu)**.
 
 <br/>
 <div align="center">
@@ -53,10 +55,16 @@ Rocinante es una aplicación nativa para Android diseñada para conectarse a cua
 📖 **Gestión de Estanterías**
 - Organiza tus libros en estanterías personalizadas: *Leyendo*, *Por leer* y *Leídos*.
 - Cambia fácilmente el estado de un libro con un solo toque.
+- Filtra los leídos por año de lectura y ordénalos por fecha de inicio.
+- Las estanterías grandes se cargan enteras.
 
 📈 **Progreso de Lectura**
 - Actualiza tu progreso indicando la página actual o el porcentaje leído.
 - Añade comentarios y reseñas a tus actualizaciones.
+
+📊 **Estadísticas**
+- Gráficas por año y por mes, páginas leídas y nota media.
+- Resumen anual para publicar en BookWyrm o compartir en otras apps.
 
 🌐 **Línea de Tiempo (Timeline) Federada**
 - Interactúa con publicaciones de tu red a través de ActivityPub.
@@ -73,6 +81,10 @@ Rocinante es una aplicación nativa para Android diseñada para conectarse a cua
 🔔 **Recordatorios de Lectura**
 - ¿Te cuesta crear el hábito? Activa notificaciones locales diarias que te recordarán amablemente continuar con tu libro actual.
 
+🎨 **Temas de color**
+- Elige entre Rocinante, Pergamino y Biblioteca, en claro y oscuro, o usa los colores de tu fondo de pantalla.
+- Modo negro puro para pantallas OLED.
+
 ---
 
 ## 🛠️ Tecnologías Utilizadas
@@ -83,7 +95,7 @@ Rocinante está construido bajo los estándares más recientes de desarrollo And
 - **Corrutinas (Coroutines) y Flow:** Para un manejo asíncrono y reactivo de los datos.
 - **Retrofit & OkHttp:** Para la comunicación ágil con las APIs de BookWyrm y endpoints de ActivityPub.
 - **WorkManager:** Para los recordatorios diarios en segundo plano.
-- **100% Internacionalizado:** Soporte integrado para 14 idiomas.
+- **100% Internacionalizado:** Soporte integrado para 17 idiomas.
 
 ---
 
@@ -95,7 +107,7 @@ Rocinante está construido bajo los estándares más recientes de desarrollo And
 3. **Tus Libros:** Ve a la pestaña de estanterías para ver lo que estás leyendo. Pulsa sobre el widget flotante para actualizar tu página rápidamente.
 4. **Escáner:** Usa la lupa del menú y presiona el icono del código de barras para añadir a tu colección el libro que tienes entre manos.
 
-***Debido a las limitaciones actuales de los servidores de BookWyrm, no es posible dar 'Me Gusta' a las publicaciones ni modificar tu Objetivo Anual de Lectura desde la app. Podrás ver tu línea de tiempo de seguidos, buscar libros y organizar tus estanterías.***
+***El Objetivo Anual de Lectura se puede consultar en la app, pero no modificar: para cambiarlo, usa la web de tu instancia de BookWyrm.***
 
 ---
 
